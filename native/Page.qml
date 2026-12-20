@@ -7,6 +7,7 @@ Flickable {
     property var spec: ({})
     property var weatherEntity: ""
     property var insideEntity: ""
+    property string lightTile: "bar"      // LIGHT_TILE: "fill" uses LightFillTile.qml for lights
     contentWidth: width
     contentHeight: body.height + 24 * Theme.u
     clip: true
@@ -20,12 +21,14 @@ Flickable {
     Rectangle {
         parent: page
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: 28 * Theme.u
+        height: 44 * Theme.u
         visible: page.contentHeight > page.height + 4 && !page.atYEnd
         gradient: Gradient {
             GradientStop { position: 0.0; color: "#000e1013" }
             GradientStop { position: 1.0; color: "#e60e1013" }
         }
+        Icon { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 * Theme.u }
+               size: 22; name: "chevron-down"; color: Theme.textDim }
     }
 
 
@@ -36,6 +39,7 @@ Flickable {
                                     number: "NumberTile.qml", select: "SelectTile.qml",
                                     camera: "CameraTile.qml" })
     readonly property var cols: ({ full: 1, half: 2, third: 3, quarter: 4 })
+    function fileFor(type) { return type === "light" && lightTile === "fill" ? "LightFillTile.qml" : (files[type] || "SensorTile.qml"); }
 
     Column {
         id: body
@@ -56,10 +60,12 @@ Flickable {
                     width: parent.width
                     active: sec.s.type === "hero"
                     visible: active
-                    sourceComponent: Hero { weatherEntity: page.weatherEntity; insideEntity: page.insideEntity }
+                    sourceComponent: Hero { weatherEntity: page.weatherEntity; insideEntity: page.insideEntity; showForecast: sec.s.forecast !== false }
                     onLoaded: item.width = Qt.binding(function () { return width; })
                 }
-                Label { visible: !!sec.s.title; text: (sec.s.title || "").toUpperCase(); size: 15; color: Theme.textDim; font.weight: Font.DemiBold; leftPadding: 4 * Theme.u }
+                // A heading that only repeats the tab's own name ("Living Room" on Living Room) is skipped.
+                Label { visible: !!sec.s.title && String(sec.s.title).toLowerCase() !== String(page.spec.title || "").toLowerCase()
+                        text: sec.s.title || ""; size: 17; font.weight: Font.DemiBold; leftPadding: 4 * Theme.u }
                 Flow {
                     id: flow
                     width: parent.width
@@ -75,8 +81,10 @@ Flickable {
                             height: item ? item.height : 0
                             visible: shown
                             onShownChanged: flow.recount()
-                            Component.onCompleted: setSource(page.files[modelData.type] || "SensorTile.qml",
-                                { entity: modelData.entity || "", name: modelData.name || "", icon: modelData.icon || "", cfg: modelData, width: width })
+                            readonly property string file: page.fileFor(modelData.type)
+                            function load() { setSource(file, { entity: modelData.entity || "", name: modelData.name || "", icon: modelData.icon || "", cfg: modelData, width: width }); }
+                            Component.onCompleted: load()
+                            onFileChanged: load()       // LIGHT_TILE changed: swap the tile in place
                             onWidthChanged: if (item) item.width = width
                             onLoaded: flow.recount()
                         }

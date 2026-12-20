@@ -13,6 +13,8 @@ permissions:
 concurrency: nightly
 jobs:
   nightly:
+    # The original project's channel; this fork releases by hand (CONTRIBUTING.md, Releases).
+    if: github.repository == 'MikeI-Code/brilliant-ha-kiosk'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

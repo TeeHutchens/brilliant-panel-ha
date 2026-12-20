@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep Brilliant's unused services off (HA Kiosk, opt-in: BRILLIANT_PRUNE=1)
+
+[Path]
+# Fires on any file created, removed or rewritten in the folder Brilliant's emperor runs services from.
+PathChanged=/var/run/brilliant/processes
+Unit=ha-kiosk-prune.service
+
+[Install]
+WantedBy=multi-user.target

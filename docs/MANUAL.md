@@ -1,5 +1,11 @@
 # Manual
 
+> **brilliant-panel-ha note.** This is the original project's manual. This fork installs from the
+> command line only and targets one panel as a local lights hub: the
+> sections on voice, intercom, capture, cameras, Ring, several panels and installing from the
+> Home Assistant integration describe code this fork leaves off and doesn't test. See the
+> [README](../README.md) for what this fork supports.
+
 Everything you need to install, configure, use and maintain the Brilliant → Home Assistant panel.
 
 > **Why Brilliant hardware?** Brilliant's own software keeps integrations working that Home Assistant
@@ -77,9 +83,9 @@ in the config protects against a spoofed device on your network.
 ### 2.2 Get the code and create your private config
 
 ```bash
-git clone https://github.com/MikeI-Code/brilliant-ha-kiosk.git
-cd brilliant-ha-kiosk
-git checkout v1.4.0            # stable; or: git checkout nightly   (see section 8, Release channels)
+git clone https://github.com/TeeHutchens/brilliant-panel-ha.git
+cd brilliant-panel-ha
+git checkout v2026.12.0b1      # this fork's newest beta
 mkdir -p .private
 ```
 
@@ -269,6 +275,7 @@ so they have no effect with the kiosk installed.
 | Day brightness | Awake backlight level (1–15) |
 | Text size | `TEXT_SCALE`: 1.0, 1.15, 1.25 or 1.5; applies within a few seconds |
 | Tab names | `TAB_LABELS`: auto, on or off |
+| Light tiles | `LIGHT_TILE`: bar or fill; applies within a few seconds |
 | **Wake screen** | Button: wakes the display as if touched |
 | **Gesture** | Event entity: every multi-finger gesture (`2_tap`, `3_tap`, `2_swipe_left`, …), for automations |
 | Privacy | Diagnostic: `open`, `mic_locked`, `camera_locked` or `mic_and_camera_locked` (`ALLOW_MIC` / `ALLOW_CAMERA`), with the panel's group as an attribute |
@@ -878,10 +885,40 @@ background, dark rounded cards, warm amber for "on", and the same blue, green an
 4. Either pick **Brilliant kiosk** in your HA profile (all dashboards, on that device), or add
    `theme: Brilliant kiosk` to the views of the panel dashboard (that dashboard only, everywhere).
 
-For tiles that behave like the panel's in a browser, give them HA's tile **features**: a brightness
-slider on lights (`light-brightness`), −/+ on thermostats (`target-temperature`), and a fan control
-(`climate-fan-modes`). The panel ignores features and view themes, so this changes only how the
-dashboard looks in a browser or the phone app.
+**Light tiles like the panel's.** With the Brilliant Kiosk integration installed, every dashboard
+can use `custom:brilliant-light-card`: the whole card is the brightness slider, as on the panel. A
+tap switches the light, a sideways drag sets the level (far left is off), and the card fills amber up
+to the level. The integration loads the card itself; there is no resource to add.
+
+```yaml
+type: custom:brilliant-light-card
+entity: light.couch_overhead
+name: Couch                                 # optional
+icon: mdi:ceiling-light                     # optional, else a bulb
+power: switch.living_room_living_room_light # optional: the switch that powers the bulbs
+```
+
+With `power`, a light that is unreachable because that switch is off says so, and a tap turns the
+switch on. While Home Assistant reads a light `unknown` (brilliant-mqtt does for a while after a
+mesh command), the card shows and acts on its own last command, like the panel. Its colours come
+from the theme's `bk-*` values, so install the theme first.
+
+**The panel's header.** `custom:brilliant-header-card` is the Home header: big clock and date,
+the weather with today's high, and the inside temperature, on the panel's sky colours for the
+weather and time of day (from `sun.sun`). A tap opens the weather.
+
+```yaml
+type: custom:brilliant-header-card
+entity: weather.forecast_home
+inside: sensor.living_room_temperature      # optional
+```
+
+The cards also load the panel's font, Open Sans (SIL Open Font License), so the theme's text
+matches the panel on devices that don't have it installed.
+
+For other tiles, give HA's tile card **features**: −/+ on thermostats (`target-temperature`) and a
+fan control (`climate-fan-modes`). The panel ignores features, view themes and this card, so they
+change only how the dashboard looks in a browser or the phone app.
 
 ## 5. This switch: local control and gestures
 
@@ -981,7 +1018,9 @@ The **`ha-kiosk-display`** service owns the screen:
 2. **From Home Assistant (easiest from a phone)**: in HA open **Media → My media** and upload
    photos. Every panel checks for new or removed photos every `PHOTO_SYNC_MINS` (30) minutes and
    mirrors them, subfolders included. To use only one folder of My media, set `HA_PHOTO_FOLDER` to its name (folders can
-   be created with an add-on such as Samba share or File editor, under `/media`).
+   be created with an add-on such as Samba share or File editor, under `/media`). To show new
+   photos right away, press the panel's **Sync photos** button in the Brilliant Kiosk integration
+   (a dashboard button can press it on every panel at once).
 
 With no photos of your own, the panels show the photos added through the Brilliant app (which also
 include some of Brilliant's demo albums), then Brilliant's stock art. Photos are resized when shown,
@@ -1023,6 +1062,7 @@ is `/etc/ha-kiosk/kiosk.env`, with the saved copy `ha-kiosk-setup` rebuilds it f
 | `WEATHER_FX` | `sky` | Animated sky behind the clock on Home (beta): `off`, `sky` (still sky that follows the weather and sun, about 4 % CPU) or `full` (adds rain, snow, clouds, fog, leaves and lightning; about one CPU core in bad weather, so the panel runs warm). `sky` is the default and what the example file sets; `full` is opt-in |
 | `TEXT_SCALE` | `1.0` | Text size, 0.8 to 1.6 (for example `1.25` or `1.5`). Enlarges tile names and states, headings, buttons and the tab bar; the clock, header temperature and screensaver keep their size. Also settable from the panel's **Text size** select in Home Assistant |
 | `TAB_LABELS` | `auto` | Names under the tab icons: `auto` hides them (icons only) at `TEXT_SCALE` 1.25 and up, `on` always shows them, `off` never does. Also the panel's **Tab names** select |
+| `LIGHT_TILE` | `bar` | How light tiles look: `bar` puts a brightness bar under each light; `fill` makes the whole tile the slider (a tap switches the light, a sideways drag sets the level) and fills it amber up to the level. Also the panel's **Light tiles** select |
 | `CLIMATE_CONTROLLER` | — | A climate entity that drives your thermostats, such as a Flair "structure" or a Keen home. Thermostat tiles then show a **Mode** chip and −/+ that go to this controller, and a **Fan** chip that goes to the thermostat itself. Room tiles keep their own setpoint and show the house mode. Empty = every tile controls its own entity. |
 | `CLIMATE_THERMOSTATS` | — (auto) | Which climate entities count as thermostats for `CLIMATE_CONTROLLER`. Default: those with fan modes. Comma-separated. |
 | `SECURITY_TAB` | `1` | `0` hides the Security tab (Ring Alarm, Schlage locks, Ring doorbells and cameras from Brilliant's integrations) on this panel |

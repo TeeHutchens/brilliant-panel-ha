@@ -77,14 +77,28 @@ def test_level_during_window_follows_own_command() -> None:
     assert strip.level() == (1000, mod.FULL)
 
 
-def test_unknown_without_a_recent_command_still_refuses() -> None:
-    mod, clock, light, strip = _strip(on=False)
-    strip.toggle()
+def test_unknown_from_elsewhere_uses_last_seen_state() -> None:
+    mod, clock, light, strip = _strip(on=True)
+    strip.level()  # HA reports "on": remembered
     clock[0] += mod.PENDING_GRACE_S + 1
     light.pending_until = clock[0] + 10  # unknown for a reason this strip did not cause
+    strip.toggle()  # last seen on -> turn off
+    assert light.calls == ["off"]
+
+
+def test_unknown_never_seen_turns_on() -> None:
+    _, clock, light, strip = _strip(on=False)
+    light.pending_until = clock[0] + 10
+    strip.toggle()
+    assert light.calls == ["on"]
+
+
+def test_unavailable_still_refuses() -> None:
+    _, _, light, strip = _strip(on=False)
+    light.state = lambda: ("unavailable", 0)  # type: ignore[method-assign]
     with pytest.raises(ValueError):
         strip.toggle()
-    assert light.calls == ["on"]
+    assert light.calls == []
 
 
 def test_confirmed_state_wins_after_window() -> None:

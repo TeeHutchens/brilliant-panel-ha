@@ -30,6 +30,7 @@ Window {
     readonly property var allPages: (layout.pages || [])
         .concat(securityEnabled ? [{ type: "security", title: "Security", icon: "shield-home" }] : [])
         .concat(captureEnabled ? [{ type: "capture", title: "Capture", icon: "microphone" }] : [])
+        .concat([{ type: "settings", title: "Settings", icon: "cog" }])   // always last, works without HA
     readonly property int captureIndex: captureEnabled ? (layout.pages || []).length + (securityEnabled ? 1 : 0) : -1
     Connections { target: Panel; function onShowSecurity() { if (win.securityIndex >= 0) win.current = win.securityIndex; } }
     property double captureProbeStart: 0
@@ -77,9 +78,14 @@ Window {
         if (!txt || txt === layoutJson) return false;
         try { var l = JSON.parse(txt); } catch (e) { console.log("native: bad layout from " + from + ": " + e); return false; }
         if (!l.pages || l.pages.length === 0) return false;
+        // Stay on the same tab (by title and type) when views are added, removed or reordered.
+        var was = allPages[current], keep = was ? was.title + "|" + was.type : "";
         layoutJson = txt; layout = l;
-        if (current >= l.pages.length + (captureEnabled ? 1 : 0)) current = 0;
+        var i = allPages.findIndex(function (p) { return p.title + "|" + p.type === keep; });
+        current = i >= 0 ? i : 0;
         console.log("native: layout from " + from + ", " + l.pages.length + " pages");
+        if (l.skipped && l.skipped.length)
+            console.log("native: layout skipped cards the panel can't draw: " + l.skipped.join(", "));
         return true;
     }
     function fetchLayout() {
@@ -134,16 +140,20 @@ Window {
             // Draw only pages that are (partly) on screen; off-screen pages stay loaded but cost nothing.
             visible: x + width > pages.contentX && x < pages.contentX + pages.width
             asynchronous: index !== 0
-            sourceComponent: modelData.type === "security" ? securityPage : modelData.type === "capture" ? capturePage
+            sourceComponent: modelData.type === "settings" ? settingsPage
+                : modelData.type === "security" ? securityPage : modelData.type === "capture" ? capturePage
                 : (modelData.type === "music" || modelData.type === "sonos") ? musicPage : gridPage
             property var spec: modelData
+            property bool pageActive: index === win.current
         }
         Component { id: gridPage
-            Page { spec: parent.spec; weatherEntity: win.layout.weather || ""; insideEntity: win.layout.insideTemp || "" } }
+            Page { spec: parent.spec; weatherEntity: win.layout.weather || ""; insideEntity: win.layout.insideTemp || ""; lightTile: win.lightTile } }
         Component { id: musicPage
             MusicPage { speakers: parent.spec.speakers || [] } }
         Component { id: securityPage
             SecurityPage {} }
+        Component { id: settingsPage
+            SettingsPage { active: parent.pageActive } }
         Component { id: capturePage
             CapturePage { previewAllowed: win.current === win.captureIndex && win.displayState === "awake" } }
     }
@@ -156,6 +166,9 @@ Window {
         onTriggered: Panel.bridgePost("/heartbeat", { ha: Ha.status }, null) }
     // TAB_LABELS: auto (names hidden at TEXT_SCALE 1.25 and up, icons only), on, off.
     property string tabLabelsMode: "auto"
+    // LIGHT_TILE: bar (a brightness bar under each light, the default) or fill (the whole tile is
+    // the slider, LightFillTile.qml). Also the panel's "Light tiles" select in Home Assistant.
+    property string lightTile: "bar"
     readonly property bool tabLabels: tabLabelsMode === "on" || (tabLabelsMode === "auto" && Theme.textScale < 1.25)
     // TEXT_SCALE (kiosk.env, or overrides.env when set from HA's "Text size" select): 0.8 to 1.6.
     // Re-read so a change from HA applies without restarting the UI.
@@ -169,6 +182,10 @@ Window {
             var tm = t.exec(Ha.readFile("/var/lib/ha-kiosk/overrides.env")) || t.exec(Ha.readFile("/etc/ha-kiosk/kiosk.env"));
             var tl = tm ? tm[1] : "auto";
             if (win.tabLabelsMode !== tl) win.tabLabelsMode = tl;
+            var lt = /^\s*LIGHT_TILE\s*=\s*"?(bar|fill)/m;
+            var lm = lt.exec(Ha.readFile("/var/lib/ha-kiosk/overrides.env")) || lt.exec(Ha.readFile("/etc/ha-kiosk/kiosk.env"));
+            var ls = lm ? lm[1] : "bar";
+            if (win.lightTile !== ls) win.lightTile = ls;
         } }
     Rectangle {
         anchors { bottom: tabs.top; horizontalCenter: parent.horizontalCenter; bottomMargin: 10 * Theme.u }
@@ -405,7 +422,7 @@ Window {
         anchors.fill: parent; z: 90
         active: win.displayState === "photos"
         visible: active
-        weatherEntity: win.layout.weather || ""
+        weatherEntity: win.layout.screensaverWeather || win.layout.weather || ""
     }
     Item {
         anchors.fill: parent; z: 100

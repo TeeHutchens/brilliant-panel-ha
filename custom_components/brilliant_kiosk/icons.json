@@ -3,13 +3,21 @@
     "button": {
       "restart_kiosk": { "default": "mdi:restart" },
       "restart_voice": { "default": "mdi:microphone-message" },
+      "sync_photos": { "default": "mdi:image-sync" },
       "reboot": { "default": "mdi:restart-alert" },
       "reapply": { "default": "mdi:refresh" },
       "rollback": { "default": "mdi:undo-variant" }
     },
     "number": {
       "dim_level": { "default": "mdi:brightness-4" },
-      "min_level": { "default": "mdi:brightness-2" }
+      "min_level": { "default": "mdi:brightness-2" },
+      "photo_level": { "default": "mdi:brightness-5" },
+      "screensaver_after": { "default": "mdi:timer-outline" },
+      "photo_secs": { "default": "mdi:image-sync" }
+    },
+    "switch": {
+      "screensaver": { "default": "mdi:image-multiple" },
+      "screensaver_weather": { "default": "mdi:weather-partly-cloudy" }
     },
     "select": {
       "channel": { "default": "mdi:source-branch" }

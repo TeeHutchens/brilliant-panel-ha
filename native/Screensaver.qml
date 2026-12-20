@@ -4,10 +4,11 @@
 // Shown while the display state is "photos"; the waking tap is swallowed by main.qml.
 import QtQuick 2.15
 import "."
+import "WeatherNote.js" as WeatherNote
 
 Rectangle {
     id: ss
-    color: "black"
+    color: Theme.photoBg
     property bool active: false
     property int photoSecs: 15
     property var photos: []
@@ -18,6 +19,8 @@ Rectangle {
     property bool showWeather: true
     property var w: null
     property var today: null
+    property var hourly: []
+    readonly property string note: WeatherNote.note(hourly, w ? w.state : "", 12)
     readonly property var condIcon: ({
         "clear-night": "weather-night", "cloudy": "weather-cloudy", "exceptional": "alert-circle-outline",
         "fog": "weather-fog", "hail": "weather-hail", "lightning": "weather-lightning",
@@ -33,6 +36,7 @@ Rectangle {
         w = weatherEntity ? Ha.get(weatherEntity) : null;
         if (!weatherEntity || !showWeather) return;
         Ha.getForecast(weatherEntity, "daily", function (l) { ss.today = l.length ? l[0] : null; });
+        Ha.getForecast(weatherEntity, "hourly", function (l) { ss.hourly = l.slice(0, 12); });
     }
     Connections {
         target: Ha
@@ -47,7 +51,8 @@ Rectangle {
     }
     function load() {
         var env = Ha.readFile("/etc/ha-kiosk/kiosk.env");
-        var m = /^PHOTO_SECS=(\d+)/m.exec(env); if (m) photoSecs = Math.max(5, parseInt(m[1]));
+        // Quoted or not: Home Assistant's integration writes KEY="value".
+        var m = /^PHOTO_SECS=["']?(\d+)/m.exec(env); if (m) photoSecs = Math.max(5, parseInt(m[1]));
         showWeather = !/^SCREENSAVER_WEATHER=["']?(0|off|false|no)\b/mi.test(env);
         var list = Ha.readFile("/run/ha-kiosk-display/photos.txt").split("\n")
                      .map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
@@ -95,20 +100,21 @@ Rectangle {
         onStatusChanged: ss.swapIfReady(imgB)
     }
 
-    // Clock over a soft gradient so it reads on bright photos.
+    // Clock over a dark fade so it reads on bright or busy photos; the text also gets a raised edge.
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: 220 * Theme.u
+        height: 300 * Theme.u
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#00000000" }
-            GradientStop { position: 1.0; color: "#99000000" }
+            GradientStop { position: 0.0; color: "transparent" }
+            GradientStop { position: 0.5; color: Theme.scrimMid }
+            GradientStop { position: 1.0; color: Theme.scrim }
         }
     }
     Column {
         anchors { left: parent.left; bottom: parent.bottom; leftMargin: 24 * Theme.u; bottomMargin: 28 * Theme.u }
-        Label { size: 64; font.weight: Font.Light; color: "white"
+        Label { size: 64; font.weight: Font.Light; color: Theme.onPhoto; style: Text.Raised; styleColor: Theme.photoShadow
                 text: Qt.formatTime(ss.now, "h:mm AP").replace(/\s*[AP]M$/i, "") }
-        Label { size: 16; color: "#e0e0e0"; text: Qt.formatDate(ss.now, "dddd, MMMM d") }
+        Label { size: 16; color: Theme.onPhotoDim; style: Text.Raised; styleColor: Theme.photoShadow; text: Qt.formatDate(ss.now, "dddd, MMMM d") }
     }
     Column {
         visible: ss.showWeather && ss.w !== null && ss.w.state !== "unavailable"
@@ -116,14 +122,16 @@ Rectangle {
         spacing: 2 * Theme.u
         Row {
             anchors.right: parent.right; spacing: 8 * Theme.u
-            Icon { size: 44; color: "white"; anchors.verticalCenter: parent.verticalCenter
+            Icon { size: 44; color: Theme.onPhoto; style: Text.Raised; styleColor: Theme.photoShadow; anchors.verticalCenter: parent.verticalCenter
                    name: ss.w ? (ss.condIcon[ss.w.state] || "weather-cloudy") : "weather-cloudy" }
-            Label { size: 48; font.weight: Font.Light; color: "white"
+            Label { size: 48; font.weight: Font.Light; color: Theme.onPhoto; style: Text.Raised; styleColor: Theme.photoShadow
                     text: ss.w && ss.w.attributes.temperature !== undefined ? Math.round(ss.w.attributes.temperature) + "°" : "" }
         }
-        Label { anchors.right: parent.right; size: 16; color: "#e0e0e0"
+        Label { anchors.right: parent.right; size: 16; color: Theme.onPhotoDim; style: Text.Raised; styleColor: Theme.photoShadow
                 text: ss.w ? ss.cond(ss.w.state) + (ss.today && ss.today.templow !== undefined
                       ? "  ·  " + Math.round(ss.today.temperature) + "° / " + Math.round(ss.today.templow) + "°" : "") : "" }
+        Item { width: 1; height: 6 * Theme.u; visible: rainPill.visible }
+        RainPill { id: rainPill; anchors.right: parent.right; text: ss.note }
     }
 
     Timer { interval: ss.photoSecs * 1000; running: ss.active; repeat: true; onTriggered: ss.advance() }

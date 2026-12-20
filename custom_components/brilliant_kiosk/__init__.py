@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, add_extra_js_url
+from homeassistant.components.http.server import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
@@ -11,9 +14,11 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 from pybrilliantkiosk import parse_version
 
 from .const import (
+    CARDS_MODULE,
     CHANNEL_NIGHTLY,
     CHANNEL_STABLE,
     CONF_CHANNEL,
@@ -21,6 +26,7 @@ from .const import (
     CONF_MQTT_DEVICE_ID,
     CONF_MQTT_PROVIDER,
     DOMAIN,
+    FRONTEND_URL,
     ISSUE_ENV_DRIFT,
     PROVIDER_BUILTIN,
     panel_title,
@@ -41,14 +47,32 @@ PLATFORMS: list[Platform] = [
     Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,
+    Platform.SWITCH,
     Platform.UPDATE,
 ]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration's actions."""
+    """Register the integration's actions and its dashboard cards."""
     async_setup_services(hass)
+    await _async_setup_cards(hass)
     return True
+
+
+async def _async_setup_cards(hass: HomeAssistant) -> None:
+    """Serve frontend/ and load the cards on every dashboard, so no resource needs adding.
+
+    The module URL carries the integration's version, so browsers fetch new cards after an
+    update. Without the frontend (it is always there in a real Home Assistant) the files are
+    still served but nothing loads them.
+    """
+    folder = Path(__file__).parent / "frontend"
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(FRONTEND_URL, str(folder), cache_headers=False)]
+    )
+    if DATA_EXTRA_MODULE_URL in hass.data:
+        version = (await async_get_integration(hass, DOMAIN)).version
+        add_extra_js_url(hass, f"{FRONTEND_URL}/{CARDS_MODULE}?v={version}")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BrilliantKioskConfigEntry) -> bool:

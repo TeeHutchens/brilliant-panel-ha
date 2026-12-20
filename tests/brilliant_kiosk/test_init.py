@@ -14,6 +14,7 @@ from custom_components.brilliant_kiosk.const import (
     PROVIDER_BUILTIN,
 )
 from custom_components.brilliant_kiosk.coordinator import DATA_RELEASES
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -603,3 +604,18 @@ async def test_options_change_reloads_only_for_real_changes(
     )
     await hass.async_block_till_done()
     assert entry.runtime_data is not first
+
+
+async def test_cards_module_served_and_registered(
+    hass, hass_client, panel: MagicMock, releases: MagicMock
+) -> None:
+    """The dashboard cards load on every dashboard, from the integration's own frontend folder."""
+    hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda *_: None, [])  # as the frontend sets it
+    await setup_entry(hass, make_entry())
+
+    urls = hass.data[DATA_EXTRA_MODULE_URL].urls
+    assert any(u.startswith("/brilliant_kiosk/frontend/brilliant-cards.js?v=") for u in urls)
+    client = await hass_client()
+    for name in ("brilliant-cards.js", "light-logic.js"):
+        resp = await client.get(f"/brilliant_kiosk/frontend/{name}")
+        assert resp.status == 200

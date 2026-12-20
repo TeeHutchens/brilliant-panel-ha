@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>panel view test page</title>
+<!-- Test page for custom:brilliant-panel-view (tests/browser/panel-view.test.mjs). Home Assistant's
+     own elements are stand-ins here: ha-card, ha-icon, ha-button, hui-card-edit-mode and the app's
+     <home-assistant>. The view's cards come from the real layout (tests/js/fixtures). -->
+<script>
+const plain = (tag, extra = class extends HTMLElement {}) => customElements.define(tag, extra);
+// Home Assistant's ha-card is a block (:host { display: block }); container queries need that.
+plain("ha-card", class extends HTMLElement { connectedCallback() { this.style.display ||= "block"; } });
+plain("ha-button");
+plain("ha-icon", class extends HTMLElement {
+  set icon(v) { this._icon = v; this.setAttribute("data-icon", v || ""); }
+  get icon() { return this._icon; }
+});
+// HA's edit wrapper (always loaded in HA 2026.10+): the tests read the path it was given.
+plain("hui-card-edit-mode", class extends HTMLElement {});
+plain("home-assistant");
+
+/** Every service call the cards make: [domain, service, data, target]. */
+window.calls = [];
+
+/** A hass object with the given states (entity -> [state, attributes]). */
+window.makeHass = (states) => ({
+  states: Object.fromEntries(Object.entries(states).map(([e, [s, a]]) =>
+    [e, { entity_id: e, state: s, attributes: a || {}, last_changed: "2026-12-20T20:00:00Z" }])),
+  callService: (d, s, data, target) => { calls.push([d, s, data ?? null, target ?? null]); return Promise.resolve(); },
+  connection: { subscribeMessage: () => Promise.resolve(() => {}) },
+});
+
+/** The user's layout as panel views: each view's sections become one plain card list. */
+window.views = async () => {
+  const cfg = await fetch("/tests/js/fixtures/panel-layout.json").then((r) => r.json());
+  return cfg.views.map((v) => ({ title: v.title, path: v.path, type: "custom:brilliant-panel-view",
+    cards: v.sections.flatMap((s) => s.cards) }));
+};
+
+/**
+ * Mount a view the way Home Assistant does: config, lovelace, path, then HA's own card elements
+ * (stand-ins naming the card type), then hass.
+ * @returns the view element
+ */
+window.mount = async (config, { edit = false, hass, index = 0, pathToo = true } = {}) => {
+  await import("/custom_components/brilliant_kiosk/frontend/brilliant-cards.js?v=test");
+  document.querySelector("brilliant-panel-view")?.remove();
+  document.querySelector("home-assistant")?.remove();   // left by a test of the hass fallback
+  const v = document.createElement("brilliant-panel-view");
+  // As hui-view does: it always sets index; recent HA versions also set path.
+  v.index = index;
+  if (pathToo) v.path = ["views", index];
+  v.isStrategy = false;
+  v.lovelace = { editMode: edit, config: { views: [config] } };
+  v.setConfig(config);
+  v.cards = (config.cards || []).map((c) => {
+    const d = document.createElement("div");
+    d.className = "ha-own";
+    d.textContent = c.type;
+    return d;
+  });
+  if (hass) v.hass = hass;
+  document.body.append(v);
+  await new Promise((r) => setTimeout(r, 50));
+  return v;
+};
+
+/** What the view shows, top to bottom: one short label per drawn piece. */
+window.shown = () => {
+  const col = document.querySelector("brilliant-panel-view").shadowRoot.querySelector(".col");
+  const out = [];
+  const label = (el) => {
+    const t = el.tagName.toLowerCase();
+    if (t === "brilliant-light-card" || t.startsWith("brilliant-panel-")) {
+      return `${t.replace("brilliant-", "")}:${el.shadowRoot.querySelector(".name, .cname").textContent}`;
+    }
+    if (t === "brilliant-header-card") return "header-card";
+    if (t === "h2") return `heading:${el.textContent}`;
+    if (el.classList.contains("note")) return `note:${el.textContent}`;
+    if (el.classList.contains("ha-own")) return `ha:${el.textContent}`;
+    if (t === "ha-button") return `button:${el.textContent}`;
+    return null;
+  };
+  const walk = (el) => {
+    const l = label(el);
+    if (l) out.push(l);
+    else for (const c of el.children) walk(c);
+  };
+  for (const c of col.children) walk(c);
+  return out;
+};
+
+/** The element for a drawn tile by its name, inside the view's shadow root. */
+window.tile = (name) => [...document.querySelector("brilliant-panel-view").shadowRoot
+  .querySelectorAll("brilliant-light-card, [data-span]")]
+  .find((el) => el.shadowRoot?.querySelector(".name, .cname")?.textContent === name);
+
+/** A tile's width in px and its status line (.sub / .state / .target). */
+window.measure = (name) => {
+  const el = tile(name);
+  const sub = el.shadowRoot.querySelector(".sub, .state, .target");
+  return { w: Math.round(el.getBoundingClientRect().width), sub: sub && !sub.hidden ? sub.textContent : "" };
+};
+
+/** Wait for `ms` (pending − / + taps are sent after a pause). */
+window.wait = (ms) => new Promise((r) => setTimeout(r, ms));
+</script>
+</head><body></body></html>

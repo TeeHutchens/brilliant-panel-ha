@@ -76,6 +76,99 @@ def read_settings(paths=None):
     return out
 
 
+# ---------- runtime overrides (Home Assistant switches and the panel's Settings tab) ----------
+# overrides.env is sourced by root shell scripts (ha-kiosk-display.sh), so it is written like
+# ha-kiosk-setup renders kiosk.env: KEY="value", only with values in which a double-quoted shell
+# string is inert (the BAD_VALUE rule above).
+OVERRIDE_KEY = re.compile(r"[A-Z][A-Z0-9_]*")
+OVERRIDES_HEADER = "# Written by ha-kiosk-bridge (Home Assistant / MQTT). Overrides kiosk.env.\n"
+DENY = ("0", "off", "false", "no")
+
+ALLOW_CAMERA = "ALLOW_CAMERA"
+MOTION_WAKE = "MOTION_WAKE"
+CAMERA_ALLOWED, CAMERA_BLOCKED = "1", "0"
+MOTION_WAKE_DEFAULT = "day"
+# The only settings the Settings tab can change, and their allowed values.
+SETTING_VALUES = {ALLOW_CAMERA: (CAMERA_ALLOWED, CAMERA_BLOCKED), MOTION_WAKE: ("day", "always", "off")}
+# The service that has to restart for a changed setting to take effect.
+SETTING_RESTARTS = {ALLOW_CAMERA: "ha-kiosk-capture", MOTION_WAKE: "ha-kiosk-display"}
+ERR_UNKNOWN, ERR_INVALID, ERR_LOCKED = "Unknown setting", "Invalid value", "Blocked in kiosk.env"
+
+
+def safe_override(var, value):
+    """True if ``var="value"`` is inert when overrides.env is sourced by sh."""
+    return bool(
+        isinstance(var, str) and isinstance(value, str)
+        and OVERRIDE_KEY.fullmatch(var)
+        and not BAD_VALUE.search(value) and len(value) <= MAX_VALUE_LEN
+    )
+
+
+def write_override(var, value, path=OVERRIDES_ENV):
+    """Persist one runtime setting in overrides.env; True if the file changed.
+
+    An unsafe key or value is refused (False, nothing written). Unsafe lines already in the file
+    (written by hand or by an older version) are dropped on the rewrite. The file is replaced
+    atomically, so a reader never sees half of it.
+    """
+    if not safe_override(var, value):
+        return False
+    try:
+        with open(path, encoding="utf-8") as f:
+            cur, rejected = parse_env(f.read())
+    except (OSError, UnicodeDecodeError):
+        cur, rejected = {}, []
+    if cur.get(var) == value and not rejected:
+        return False
+    cur[var] = value
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(OVERRIDES_HEADER)
+        for k, v in sorted(cur.items()):
+            f.write(f'{k}="{v}"\n')
+    os.replace(path + ".tmp", path)
+    return True
+
+
+def denies(value):
+    """True for a lock value (0, off, false, no; any case, surrounding spaces ignored)."""
+    return str(value or "").strip().lower() in DENY
+
+
+def camera_denied(kiosk_env, overrides):
+    """Deny wins: the camera is blocked if either kiosk.env or overrides.env blocks it."""
+    return denies(kiosk_env.get(ALLOW_CAMERA)) or denies(overrides.get(ALLOW_CAMERA))
+
+
+def settings_view(kiosk_env, overrides):
+    """What the Settings tab shows: the effective value of each setting it can change."""
+    motion = overrides.get(MOTION_WAKE, kiosk_env.get(MOTION_WAKE, MOTION_WAKE_DEFAULT))
+    return {
+        ALLOW_CAMERA: {"value": CAMERA_BLOCKED if camera_denied(kiosk_env, overrides) else CAMERA_ALLOWED,
+                       "locked": denies(kiosk_env.get(ALLOW_CAMERA))},
+        MOTION_WAKE: {"value": motion if motion in SETTING_VALUES[MOTION_WAKE] else MOTION_WAKE_DEFAULT},
+    }
+
+
+def change_setting(key, value, path=OVERRIDES_ENV, kiosk_env_path=KIOSK_ENV):
+    """Validate and save one Settings-tab change. Does not restart anything itself.
+
+    Returns ``{"ok": True, "changed", "restart": <service or None>, "settings"}`` or
+    ``{"ok": False, "error"}``. Only SETTING_VALUES can be changed, only to their listed values,
+    and the camera cannot be allowed while kiosk.env blocks it.
+    """
+    if key not in SETTING_VALUES:
+        return {"ok": False, "error": ERR_UNKNOWN}
+    if value not in SETTING_VALUES[key]:
+        return {"ok": False, "error": ERR_INVALID}
+    kiosk_env = read_env(kiosk_env_path)
+    if key == ALLOW_CAMERA and value == CAMERA_ALLOWED and denies(kiosk_env.get(ALLOW_CAMERA)):
+        return {"ok": False, "error": ERR_LOCKED}
+    changed = write_override(key, value, path)
+    return {"ok": True, "changed": changed, "restart": SETTING_RESTARTS[key] if changed else None,
+            "settings": settings_view(kiosk_env, read_env(path))}
+
+
 # ---------- retained discovery configs ----------
 DISCOVERY_TOPICS = "/var/lib/ha-kiosk/mqtt-discovery-topics"
 _TOPIC = re.compile(r"[^\s#+\x00-\x1f\x7f]+/config")

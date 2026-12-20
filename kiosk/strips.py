@@ -146,13 +146,19 @@ class HaLightStrip:
     def __init__(self, circuit, light, report=print, clock=time.monotonic):
         self.circuit, self.light, self.report, self.clock = circuit, light, report, clock
         self._intent = None   # (on, clock time) of the last command this strip sent
+        self._seen = None     # on (bool) the last time Home Assistant reported on or off
 
     def _state(self):
-        """(state, level) from Home Assistant; "unknown" reads as this strip's recent command."""
+        """(state, level) from Home Assistant. "unknown" (a change not yet confirmed, e.g. a BLE-mesh
+        write from anywhere) reads as this strip's recent command, else the last state seen, else
+        off, so a tap still does something. Only "unavailable" is refused."""
         state, level = self.light.state()
-        recent = self._intent and self.clock() - self._intent[1] < PENDING_GRACE_S
-        if state not in ("on", "off") and recent:
-            state = "on" if self._intent[0] else "off"
+        if state in ("on", "off"):
+            self._seen = state == "on"
+        elif state == "unknown":
+            recent = self._intent and self.clock() - self._intent[1] < PENDING_GRACE_S
+            assumed = self._intent[0] if recent else bool(self._seen)
+            state = "on" if assumed else "off"
         return state, (level if state == "on" else 0)
 
     def _send(self, on, level=None):

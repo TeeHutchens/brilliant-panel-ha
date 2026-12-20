@@ -187,6 +187,9 @@
       "restart_voice": {
         "name": "Restart voice"
       },
+      "sync_photos": {
+        "name": "Sync photos"
+      },
       "reboot": {
         "name": "Reboot panel"
       },
@@ -203,6 +206,15 @@
       },
       "min_level": {
         "name": "Minimum level"
+      },
+      "photo_level": {
+        "name": "Screensaver brightness"
+      },
+      "screensaver_after": {
+        "name": "Screensaver after"
+      },
+      "photo_secs": {
+        "name": "Seconds per photo"
       }
     },
     "select": {
@@ -239,6 +251,14 @@
     "update": {
       "kiosk": {
         "name": "Kiosk"
+      }
+    },
+    "switch": {
+      "screensaver": {
+        "name": "Screensaver"
+      },
+      "screensaver_weather": {
+        "name": "Screensaver weather"
       }
     }
   },

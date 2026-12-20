@@ -84,6 +84,7 @@ KNOWN_KEYS = frozenset(
         "MQTT_DISCOVERY_PREFIX",
         "MQTT_DEVICE_ID",
         "DIAG_SECS",
+        "BRILLIANT_PRUNE",
         "KIOSK_VOICE",
         "VOICE_PORT",
         "VOICE_NAME",
@@ -126,11 +127,13 @@ KNOWN_KEYS = frozenset(
         "PANEL_GROUP",
         "ALLOW_MIC",
         "ALLOW_CAMERA",
+        "VOICE_SWITCH",
         "WEATHER_FX",
         "SLIDER_DEBUG",
         "SLIDER_SLOTS",
         "TEXT_SCALE",
         "TAB_LABELS",
+        "LIGHT_TILE",
     ]
 )
 _GESTURE_KEY_RE = re.compile(r"^GESTURE_[23]_(TAP|SWIPE_(LEFT|RIGHT|UP|DOWN))$")

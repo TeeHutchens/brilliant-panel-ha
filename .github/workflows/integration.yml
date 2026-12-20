@@ -109,6 +109,13 @@ jobs:
         run: mypy --strict custom_components/brilliant_kiosk
       - name: Tests (coverage gate in pyproject.toml, 100 %)
         run: python -m pytest tests -q
+      # The dashboard cards' logic (frontend/*.js), with Node's built-in runner: no npm.
+      - name: Card tests
+        run: node --test tests/js/
+      # The panel view in headless Chrome (preinstalled on GitHub's Ubuntu runners): what HA shows
+      # for the layout dashboard and what tapping it does. Still no npm: tests/browser/chrome.mjs.
+      - name: Panel view browser tests
+        run: node --test tests/browser/
 
   hassfest:
     needs: present

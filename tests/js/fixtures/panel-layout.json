@@ -1,0 +1,182 @@
+{
+    "title": "Panel Layout",
+    "views": [
+        {
+            "title": "Living Room",
+            "path": "living",
+            "icon": "mdi:sofa",
+            "type": "sections",
+            "max_columns": 1,
+            "sections": [
+                {
+                    "type": "grid",
+                    "cards": [
+                        {
+                            "type": "weather-forecast",
+                            "entity": "weather.forecast_home",
+                            "forecast_type": "daily",
+                            "show_forecast": false
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "sensor.inside_temperature",
+                            "name": "Inside"
+                        },
+                        {
+                            "type": "heading",
+                            "heading": "Living Room"
+                        },
+                        {
+                            "type": "button",
+                            "name": "All lights off",
+                            "icon": "mdi:lightbulb-group-off-outline",
+                            "tap_action": {
+                                "action": "perform-action",
+                                "perform_action": "light.turn_off",
+                                "target": {
+                                    "entity_id": [
+                                        "light.couch_overhead",
+                                        "light.fan_lights",
+                                        "light.lamp",
+                                        "light.upstairs_hallway_stairs_lights",
+                                        "light.living_room_hallway_overhead"
+                                    ]
+                                }
+                            },
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.couch_overhead",
+                            "name": "Couch",
+                            "grid_options": {
+                                "columns": 12
+                            },
+                            "visibility": [
+                                {
+                                    "condition": "state",
+                                    "entity": "switch.living_room_living_room_light",
+                                    "state": "on"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.fan_lights",
+                            "name": "Fan Lights",
+                            "grid_options": {
+                                "columns": 12
+                            },
+                            "visibility": [
+                                {
+                                    "condition": "state",
+                                    "entity": "switch.living_room_living_room_light",
+                                    "state": "on"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.lamp",
+                            "name": "Lamp",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.upstairs_hallway_stairs_lights",
+                            "name": "Stairs",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.living_room_hallway_overhead",
+                            "name": "Hallway",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.porch_porch_light",
+                            "name": "Porch",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "switch.air_filter",
+                            "name": "Air filter",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Kitchen",
+            "path": "kitchen",
+            "icon": "mdi:fridge-outline",
+            "type": "sections",
+            "max_columns": 1,
+            "sections": [
+                {
+                    "type": "grid",
+                    "cards": [
+                        {
+                            "type": "heading",
+                            "heading": "Kitchen"
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.kitchen_kitchen_light",
+                            "name": "Kitchen",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.kitchen_kitchen_sink_overhead_light",
+                            "name": "Sink",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.kitchen_bar_lights",
+                            "name": "Bar Lights",
+                            "grid_options": {
+                                "columns": 12
+                            }
+                        },
+                        {
+                            "type": "tile",
+                            "entity": "light.kitchen_table",
+                            "name": "Kitchen table",
+                            "grid_options": {
+                                "columns": 12
+                            },
+                            "visibility": [
+                                {
+                                    "condition": "state",
+                                    "entity": "light.dining_room_dining_room_light",
+                                    "state": "on"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

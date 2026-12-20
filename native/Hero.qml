@@ -1,4 +1,5 @@
-// Home header: big clock, date, current weather, inside temp, 5-day forecast.
+// Home header card: big clock and current temperature, date, one weather line (condition, high,
+// inside), alarm and locks, a rain pill when rain is coming, and the 5-day forecast.
 import QtQuick 2.15
 import "."
 import "WeatherNote.js" as WeatherNote
@@ -10,6 +11,7 @@ Item {
     property var w: null
     property var inside: null
     property var forecast: []
+    property bool showForecast: true      // false: no 5-day strip; today's high joins the condition
     property var hourly: []
     readonly property string note: WeatherNote.note(hourly, w ? w.state : "", 12)
     property date now: new Date()
@@ -50,20 +52,49 @@ Item {
         width: parent.width
         spacing: 12 * Theme.u
 
+        // The header card: same inset, corners and left text edge as the tiles below it, so it
+        // reads as the first tile of the page rather than a banner on top of it.
         Item {
+            id: card
             width: parent.width
-            height: clock.height + date.height + (alarmRow.visible ? alarmRow.height + 4 * Theme.u : 0)
-                    + (lockRow.visible ? lockRow.height + 4 * Theme.u : 0)
+            height: inner.height + 2 * Theme.pad
             // BETA: animated sky behind the clock and current weather (WEATHER_FX in kiosk.env).
+            Rectangle { anchors.fill: parent; radius: Theme.radius; color: Theme.card; border.color: Theme.border; border.width: 1 }
             Sky {
-                anchors { fill: parent; margins: -10 * Theme.u }
-                z: -1
+                anchors.fill: parent
+                radius: Theme.radius
                 condition: hero.w ? hero.w.state : ""
                 running: hero.visible
                 onTapped: Panel.showWeather()
             }
-            Label { id: clock; size: 64; font.weight: Font.Light; text: Qt.formatTime(hero.now, "h:mm AP").replace(/\s*[AP]M$/i, "") }
-            Label { id: date; anchors.top: clock.bottom; size: 16; color: Theme.textDim; text: Qt.formatDate(hero.now, "dddd, MMMM d") }
+            Item {
+                id: inner
+                x: Theme.pad; y: Theme.pad
+                width: parent.width - 2 * Theme.pad
+                height: rain.visible ? rain.y + rain.height : rain.y - rainGap
+                readonly property real rainGap: 10 * Theme.u
+
+                Label { id: clock; size: 64; font.weight: Font.Light; text: Qt.formatTime(hero.now, "h:mm AP").replace(/\s*[AP]M$/i, "") }
+                Row {                                   // current conditions, level with the clock
+                    anchors { right: parent.right; verticalCenter: clock.verticalCenter }
+                    spacing: 8 * Theme.u
+                    Icon { size: 40; color: Theme.text; anchors.verticalCenter: parent.verticalCenter
+                           name: hero.w ? (hero.condIcon[hero.w.state] || "weather-cloudy") : "weather-cloudy" }
+                    Label { size: 40; font.weight: Font.Light; anchors.verticalCenter: parent.verticalCenter
+                            text: hero.w ? Math.round(hero.w.attributes.temperature) + "°" : "--" }
+                }
+                Label { id: date; anchors.top: clock.bottom; size: 16; color: Theme.textDim; text: Qt.formatDate(hero.now, "dddd, MMMM d") }
+                // One line for the rest of the weather: condition · today's high · inside.
+                Label {
+                    id: wline
+                    anchors { top: date.bottom; topMargin: 4 * Theme.u }
+                    width: parent.width
+                    size: 15; color: Theme.textDim
+                    text: [hero.w ? hero.cond(hero.w.state) : "",
+                           !hero.showForecast && hero.w && hero.forecast.length > 0 ? "high " + Math.round(hero.forecast[0].temperature) + "°" : "",
+                           hero.inside ? "inside " + Math.round(parseFloat(hero.inside.state)) + "°" : ""]
+                          .filter(function (x) { return x !== ""; }).join("  ·  ")
+                }
             // Ring Alarm mode from Brilliant's own Ring integration (read-only).
             Row {
                 id: alarmRow
@@ -71,7 +102,7 @@ Item {
                 readonly property string st: a ? a.state : ""
                 readonly property color tint: st.indexOf("alarm") >= 0 ? Theme.red
                                               : (st.indexOf("armed") === 0 ? Theme.amber : Theme.green)
-                anchors { top: date.bottom; topMargin: 4 * Theme.u }
+                anchors { top: wline.bottom; topMargin: 6 * Theme.u; left: parent.left }
                 visible: !!a && st !== "unknown"
                 spacing: 6 * Theme.u
                 width: visible ? implicitWidth : 0
@@ -90,7 +121,7 @@ Item {
             // Door locks from Brilliant's Schlage integration.
             Row {
                 id: lockRow
-                anchors { top: alarmRow.visible ? alarmRow.bottom : date.bottom; topMargin: 4 * Theme.u; left: parent.left }
+                anchors { top: alarmRow.visible ? alarmRow.bottom : wline.bottom; topMargin: 6 * Theme.u; left: parent.left }
                 visible: Panel.locks.length > 0
                 spacing: 14 * Theme.u
                 Repeater {
@@ -122,25 +153,19 @@ Item {
                     }
                 }
             }
-            Column {
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                spacing: 2 * Theme.u
-                Row {
-                    anchors.right: parent.right; spacing: 6 * Theme.u
-                    Icon { size: 34; color: Theme.amber; name: hero.w ? (hero.condIcon[hero.w.state] || "weather-cloudy") : "weather-cloudy"; anchors.verticalCenter: parent.verticalCenter }
-                    Label { size: 30; font.weight: Font.Light; text: hero.w ? Math.round(hero.w.attributes.temperature) + "°" : "--" }
+                // Coming weather worth knowing (rain soon), only when there is some.
+                RainPill {
+                    id: rain
+                    y: (lockRow.visible ? lockRow.y + lockRow.height : alarmRow.visible ? alarmRow.y + alarmRow.height : wline.y + wline.height) + inner.rainGap
+                    text: hero.note
                 }
-                Label { anchors.right: parent.right; size: 12; color: Theme.textDim; text: hero.w ? hero.cond(hero.w.state) : "" }
-                Label { anchors.right: parent.right; size: 12; color: Theme.textDim
-                        text: hero.inside ? "Inside " + Math.round(parseFloat(hero.inside.state)) + "°" : "" }
-                Label { anchors.right: parent.right; size: 12; color: Theme.text; visible: hero.note !== ""; text: hero.note }
             }
         }
 
         Rectangle {
             width: parent.width; height: 92 * Theme.u; radius: Theme.radius
             color: Theme.card; border.color: Theme.border; border.width: Math.max(1, Theme.u * 0.5)
-            visible: hero.forecast.length > 0
+            visible: hero.showForecast && hero.forecast.length > 0
             Row {
                 anchors.fill: parent; anchors.margins: 8 * Theme.u
                 Repeater {

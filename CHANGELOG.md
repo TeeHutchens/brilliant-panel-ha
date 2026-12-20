@@ -1,16 +1,75 @@
 # Changelog
 
-All notable changes to brilliant-ha-kiosk. There are two channels (see the README's
-[Releases](README.md#releases) section):
+All notable changes to brilliant-panel-ha, a fork of brilliant-ha-kiosk. This fork's releases are
+numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1` for a beta (see
+[Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
+which this fork includes up to v1.7.3.
 
-- **Stable:** tagged `vX.Y.Z` releases. The newest is marked *Latest* on GitHub.
-- **Nightly:** the `nightly` branch, built each night into a `nightly-YYYYMMDD` prerelease when it
-  changed. New work, including integrations with other services, lands here first.
+## [v2026.12.0b1](https://github.com/TeeHutchens/brilliant-panel-ha/releases/tag/v2026.12.0b1) — 2026-12-20 — first public beta of the fork
 
-## Unreleased (nightly)
+Based on the original project's v1.7.3.
 
-Available in the newest [nightly prerelease](https://github.com/MikeI-Code/brilliant-ha-kiosk/releases?q=nightly&expanded=true).
-These changes will be part of the next stable release.
+Install from the command line (`scripts/install.sh`); the Home Assistant integration still installs
+the original project's releases.
+
+### Fixed
+- **Seconds per photo** set from Home Assistant was ignored: the screensaver didn't read a quoted value.
+- **Panels no longer run out of memory and reboot about every two hours.** Brilliant's
+  `hardware` service retries its cloud check every ~12 s with no internet, and each failed attempt
+  leaks memory. The kiosk now drops the panel's outbound traffic on ports 443 and 40443 (an `nft`
+  table recreated whenever `message_bus` starts). See [LOCAL-CHANGES.md](docs/LOCAL-CHANGES.md).
+- **Layout from Home Assistant:** conditional cards now reach the panel (their state conditions
+  work like a tile's visibility), `custom:brilliant-light-card` keeps its `power:` switch,
+  `custom:brilliant-header-card` its inside temperature, and the panel stays on the same tab when
+  views are added or removed. Cards the panel can't draw are named in its log instead of vanishing.
+- **Screensaver:** a photo found in two folders (your own and Home Assistant's photo sync) shows
+  once, not twice; the clock and weather text read on bright photos.
+
+### Added
+- **Panel view for Home Assistant** (`custom:brilliant-panel-view`): on the layout dashboard, Home
+  Assistant draws its ordinary cards the way the panel does (fill light tiles, switch toggles, the
+  header, buttons), using the panel's own layout rules, so adding a card shows its panel look at
+  once. In edit mode every card has HA's own edit overlay and menu. The HA light
+  card also gets the panel's slider track and notch.
+- **Every device kind in the panel view:** covers, locks, fans, sensors, numbers, selects and
+  thermostats get the panel's own tiles, with its taps (two-tap garage doors and unlocking), and
+  tiles take the panel's widths at its own width.
+- **Screensaver settings in Home Assistant:** Screensaver, Screensaver after, Seconds per photo,
+  Screensaver brightness and Screensaver weather on the panel's device page.
+- **Screensaver view:** a `panel-layout` view whose path is `screensaver` holds those settings as
+  panel tiles in Home Assistant and is not a tab on the panel; its weather card picks the
+  screensaver's weather.
+- **Why it's built this way** ([docs/DESIGN.md](docs/DESIGN.md)), and in CONTRIBUTING: testing on a
+  real panel, pulling in the original project, brilliant-mqtt.
+- **Browser tests** for the panel view (`tests/browser/`, headless Chrome, no npm), run in CI.
+- **Settings tab** on the panel, always the last tab: Voice assistant, Camera and Motion wake,
+  changed at the panel. Camera and Motion wake work with Home Assistant down. With the kiosk's MQTT
+  on, the panel's Home Assistant device also gets a **Camera** switch.
+- **`BRILLIANT_PRUNE=1`** keeps 19 of Brilliant's services that a Home Assistant panel doesn't use
+  switched off (29 → 10 services, about 300 MB more free memory). Off by default.
+- **Light tiles** drag from the light's current level instead of jumping to the finger, and a
+  slightly diagonal scroll no longer dims a light. A track along the bottom shows the slider.
+- **Screensaver** shows the same rain note as the Home header when rain is coming; its colours
+  come from the shared theme.
+- Docs for the gangbox and faceplate serial protocols (`docs/api/`) and early, unfinished tools for
+  pairing Brilliant switches from the panel (`kiosk/mesh/`, `ha-kiosk-mesh.py`).
+- **Panel-style header card** (`custom:brilliant-header-card`) for Home Assistant: the panel's
+  clock, date, weather, today's high and inside temperature on its sky colours. The cards also
+  bring the panel's font, Open Sans, for the "Brilliant kiosk" theme.
+- **Fill tiles:** the bright edge dims while it passes under the light's name, and level marks
+  show only while a light is on.
+- **Light tiles setting** (`LIGHT_TILE=bar|fill`, also the panel's **Light tiles** select in Home
+  Assistant). `bar` is today's tile and stays the default. `fill` makes the whole tile the
+  brightness slider: tap to switch, drag sideways to dim, filled amber up to the level with a bright
+  edge. Changing it applies within a few seconds, without restarting the UI.
+- **Panel-style light card for Home Assistant dashboards** (`custom:brilliant-light-card`): the
+  whole card is the brightness slider, like the panel's light tile. Tap to switch, drag sideways to
+  dim, an optional `power` switch for bulbs on a wall switch. The integration (v0.5.4) loads it on
+  every dashboard. See the manual's "Match the look in Home Assistant's web interface".
+- **Sync photos button** in the integration: the panel fetches screensaver photos from Home
+  Assistant now instead of at its next 30-minute check.
+- The Home Assistant theme has the light card's colours (`bk-fill-from`, `bk-filament`, ...) and
+  Bubble Card settings.
 
 ## [v1.7.3](https://github.com/MikeI-Code/brilliant-ha-kiosk/releases/tag/v1.7.3) — 2026-12-19 — Motion wake fix
 

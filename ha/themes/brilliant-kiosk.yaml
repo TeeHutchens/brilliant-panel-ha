@@ -33,13 +33,32 @@ Brilliant kiosk:
   bk-orange: &orange "#ff8a4c"
   bk-green: &green "#7bd88f"
   bk-red: &red "#ff6b6b"
+  # Light tiles (the tile is the slider). Theme.qml writes these #AARRGGBB; CSS needs #RRGGBBAA.
+  bk-fill-from: "#f5b54a33"   # amber wash, lighter at the left (visible at low levels)...
+  bk-fill-to: "#f5b54a4d"     # ...stronger toward the level
+  bk-filament: "#ffc45c"      # bright edge where the fill ends
+  bk-glow: "#ffc45c73"        # soft light just past that edge
+  bk-lit-border: "#3b3222"   # tile border while the light is on
+  bk-track-line: "#eef0f32e"  # slider track along the bottom of a dimmable tile
+  bk-radius: &radius "18px"
 
   # Shape and type: flat, rounded cards with a thin border, like the panel's tiles
-  ha-card-border-radius: "18px"
+  ha-card-border-radius: *radius
   ha-card-border-width: "1px"
   ha-card-box-shadow: "none"
   primary-font-family: "'Open Sans', Roboto, 'Noto Sans', sans-serif"
   ha-font-family-body: "'Open Sans', Roboto, 'Noto Sans', sans-serif"
+
+  # Bubble Card (HACS) reads these, so its cards match without per-card styles. Light sliders
+  # also need a per-card `styles:` block for the gradient, edge and glow (it uses the bk-* above).
+  bubble-accent-color: *amber
+  bubble-main-background-color: *card
+  bubble-secondary-background-color: *track
+  bubble-border-radius: *radius
+  bubble-border: "1px solid var(--bk-border)"
+  bubble-box-shadow: "none"
+  bubble-icon-background-color: *track
+  bubble-button-icon-background-color: *track
 
   modes:
     dark:

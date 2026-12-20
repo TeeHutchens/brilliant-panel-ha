@@ -15,6 +15,7 @@ The bus protocol is described in docs/hardware-and-services.md (section 6).
 import json
 import os
 import struct
+import subprocess
 import sys
 import threading
 import time
@@ -153,6 +154,35 @@ class LoadControl:
 control = LoadControl()
 mqtt_link = None
 
+ERR_REQUEST = "Invalid request"
+
+
+def run_systemctl(*args):
+    """Run one systemctl command; a failure is the service's problem, not the caller's."""
+    subprocess.run(["systemctl", *args], check=False)
+
+
+def settings_get():
+    """The Settings tab's values, read fresh from kiosk.env and overrides.env."""
+    return common.settings_view(common.read_env(common.KIOSK_ENV), common.read_env(common.OVERRIDES_ENV))
+
+
+def settings_post(body):
+    """Apply one Settings-tab change ({"key", "value"} JSON) and restart the service it affects.
+
+    ``try-restart`` leaves a stopped service stopped (the capture service is opt-in).
+    """
+    try:
+        req = json.loads(body or b"{}")
+    except ValueError:
+        return {"ok": False, "error": ERR_REQUEST}
+    if not isinstance(req, dict):
+        return {"ok": False, "error": ERR_REQUEST}
+    reply = common.change_setting(req.get("key"), req.get("value"), common.OVERRIDES_ENV, common.KIOSK_ENV)
+    if reply.get("restart"):
+        run_systemctl("try-restart", reply["restart"])
+    return reply
+
 
 class Handler(BaseHTTPRequestHandler):
     def _reply(self, code, obj):
@@ -166,6 +196,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/ring":              # doorbell presses and alarm mode (see RingWatch)
             return self._reply(200, ring.status())
+        if self.path == "/settings":          # the panel's Settings tab
+            return self._reply(200, settings_get())
         if self.path != "/load":
             return self._reply(404, {"error": "not found"})
         try:
@@ -180,6 +212,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, lock_command(req) if self.path == "/lock" else alarm_command(req))
             except Exception as e:
                 return self._reply(200, {"ok": False, "error": str(e)[:160]})
+        if self.path == "/settings":         # the panel's Settings tab changes one setting
+            return self._reply(200, settings_post(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0)))
         if self.path == "/wake":             # the UI wakes the screen (doorbell pop-up)
             try:                             # same as a touch: one harmless sync event on the touchscreen
                 with open("/dev/input/event0", "wb", buffering=0) as f:

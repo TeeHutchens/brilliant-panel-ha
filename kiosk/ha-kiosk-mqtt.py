@@ -51,6 +51,7 @@ OVERRIDES = "/var/lib/ha-kiosk/overrides.env"
 TEXT_SCALES = ["1.0", "1.15", "1.25", "1.5"]
 # "Tab names" select: auto hides tab names (icons only) at TEXT_SCALE 1.25 and up.
 TAB_LABELS = ["auto", "on", "off"]
+LIGHT_TILES = ["bar", "fill"]   # LIGHT_TILE: brightness bar under each light, or the whole tile fills
 
 
 def text_scale_option(raw):
@@ -126,6 +127,8 @@ def motion_window(moved, now, until, clear_secs):
 common = _load_common()
 BAD_VALUE, MAX_VALUE_LEN = common.BAD_VALUE, common.MAX_VALUE_LEN
 parse_env, read_env = common.parse_env, common.read_env
+KIOSK_ENV = common.KIOSK_ENV
+CAMERA_SERVICE = common.SETTING_RESTARTS[common.ALLOW_CAMERA]
 # Retained discovery configs this panel published, so ha-kiosk-setup can withdraw them (see below).
 topics = common.DiscoveryTopics()
 
@@ -315,7 +318,8 @@ class KioskMqtt:
         for key, name, icon in (("screensaver", "Screensaver", "mdi:image-multiple"),
                                 ("night_mode", "Night mode", "mdi:weather-night"),
                                 ("motion_wake", "Motion wake", "mdi:motion-sensor"),
-                                ("smart_dim", "Smart dimming", "mdi:brightness-auto")):
+                                ("smart_dim", "Smart dimming", "mdi:brightness-auto"),
+                                ("camera", "Camera", "mdi:cctv")):
             self._cfg("switch", key, {"name": name, "icon": icon, "state_topic": f"{b}/{key}",
                                       "command_topic": f"{b}/{key}/set", "entity_category": "config"})
         self._cfg("number", "day_level", {"name": "Day brightness", "icon": "mdi:brightness-7",
@@ -330,6 +334,10 @@ class KioskMqtt:
                                            "options": TAB_LABELS,
                                            "state_topic": f"{b}/tab_labels",
                                            "command_topic": f"{b}/tab_labels/set", "entity_category": "config"})
+        self._cfg("select", "light_tile", {"name": "Light tiles", "icon": "mdi:lightbulb-on-outline",
+                                           "options": LIGHT_TILES,
+                                           "state_topic": f"{b}/light_tile",
+                                           "command_topic": f"{b}/light_tile/set", "entity_category": "config"})
         self._cfg("button", "wake", {"name": "Wake screen", "icon": "mdi:gesture-tap",
                                      "command_topic": f"{b}/wake/press"})
         self._cfg("event", "gesture", {"name": "Gesture", "state_topic": f"{b}/gesture",
@@ -348,7 +356,7 @@ class KioskMqtt:
         """Mic / camera locks (ALLOW_MIC / ALLOW_CAMERA = 0, deny wins at install) and the group."""
         deny = ("0", "off", "false", "no")
         mic = str(self.env.get("ALLOW_MIC", "")).strip().lower() in deny
-        cam = str(self.env.get("ALLOW_CAMERA", "")).strip().lower() in deny
+        cam = common.camera_denied({common.ALLOW_CAMERA: self.env.get(common.ALLOW_CAMERA, "")}, read_env(OVERRIDES))
         state = ("mic_and_camera_locked" if mic and cam else "mic_locked" if mic
                  else "camera_locked" if cam else "open")
         self._pub("privacy", state)
@@ -409,6 +417,11 @@ class KioskMqtt:
             elif topic == f"{self.base}/tab_labels/set":
                 if payload in TAB_LABELS:
                     set_override("TAB_LABELS", payload)
+            elif topic == f"{self.base}/light_tile/set":
+                if payload in LIGHT_TILES:
+                    set_override("LIGHT_TILE", payload)
+            elif topic == f"{self.base}/camera/set":
+                self.set_camera(payload.upper() == "ON")
             elif topic == f"{self.base}/day_level/set":
                 set_override("DAY_LEVEL", str(max(1, min(15, int(float(payload))))))
             else:
@@ -421,6 +434,22 @@ class KioskMqtt:
                     set_override(var, value)
         except Exception as e:
             print(f"mqtt: {topic}: {e}", flush=True)
+
+    def camera_state(self):
+        """The Camera switch: OFF when kiosk.env or the panel's Settings tab blocks the camera."""
+        return "OFF" if common.camera_denied(read_env(KIOSK_ENV), read_env(OVERRIDES)) else "ON"
+
+    def set_camera(self, on):
+        """Allow or block the camera from HA; allowing is refused while kiosk.env blocks it."""
+        value = common.CAMERA_ALLOWED if on else common.CAMERA_BLOCKED
+        reply = common.change_setting(common.ALLOW_CAMERA, value, OVERRIDES, KIOSK_ENV)
+        if not reply["ok"]:
+            print(f"mqtt: camera {value}: {reply['error']}", flush=True)
+        elif reply["restart"]:
+            subprocess.run(["systemctl", "try-restart", reply["restart"]], check=False)
+        self.last.pop("camera", None)        # republish, so a refused ON snaps back in HA
+        self._pub("camera", self.camera_state())
+        self.publish_privacy()
 
     # ---------- state ----------
     def _pub(self, key, value):
@@ -564,7 +593,7 @@ class KioskMqtt:
         self._poll_display()
 
     def _poll_display(self):
-        cfg = {**read_env("/etc/ha-kiosk/kiosk.env"), **read_env(OVERRIDES)}
+        cfg = {**read_env(KIOSK_ENV), **read_env(OVERRIDES)}
         self._pub("display_state", read(f"{STATE_DIR}/state", "unknown"))
         self._pub("backlight", read(f"{BL}/brightness"))
         levels = read(f"{STATE_DIR}/levels").split()
@@ -575,29 +604,21 @@ class KioskMqtt:
         self._pub("night_mode", "ON" if cfg.get("NIGHT_MODE", "1") == "1" else "OFF")
         self._pub("motion_wake", "OFF" if cfg.get("MOTION_WAKE", "day") in ("off", "0") else "ON")
         self._pub("smart_dim", "ON" if cfg.get("SMART_DIM", "1") == "1" else "OFF")
+        self._pub("camera", self.camera_state())
         self._pub("day_level", cfg.get("DAY_LEVEL", "15"))
         tl = cfg.get("TAB_LABELS", "auto")
         self._pub("tab_labels", tl if tl in TAB_LABELS else "auto")
+        lt = cfg.get("LIGHT_TILE", "bar")
+        self._pub("light_tile", lt if lt in LIGHT_TILES else "bar")
         self._pub("text_scale", text_scale_option(cfg.get("TEXT_SCALE", "1.0")))
 
 
-# overrides.env is sourced by root shell scripts (ha-kiosk-display.sh), so it is written like
-# ha-kiosk-setup renders kiosk.env: KEY="value", and only with values in which a double-quoted
-# shell string is inert. The value rule is the one of BAD_VALUE in ha-kiosk-setup (which also rejects a single quote).
-OVERRIDE_KEY = re.compile(r"[A-Z][A-Z0-9_]*")
+# overrides.env writing lives in ha-kiosk-common (shared with the bridge's Settings tab).
+safe_override = common.safe_override
 
 
-def safe_override(var, value):
-    """True if ``var="value"`` is inert when overrides.env is sourced by sh."""
-    return bool(
-        isinstance(var, str) and isinstance(value, str)
-        and OVERRIDE_KEY.fullmatch(var)
-        and not BAD_VALUE.search(value) and len(value) <= MAX_VALUE_LEN
-    )
-
-
-def set_override(var, value):
-    """Persist a runtime setting and restart the display service so it takes effect.
+def set_override(var, value, restart="ha-kiosk-display"):
+    """Persist a runtime setting and restart ``restart`` so it takes effect.
 
     An unsafe key or value is refused and logged; unsafe entries already in the file (written by
     hand or by an older version) are dropped on the rewrite instead of being copied over.
@@ -605,20 +626,12 @@ def set_override(var, value):
     if not safe_override(var, value):
         print(f"mqtt: refusing to write unsafe override {var!r}", flush=True)
         return
-    cur, rejected = parse_env(read(OVERRIDES))
-    for k in rejected:
+    for k in parse_env(read(OVERRIDES))[1]:
         print(f"mqtt: dropped unsafe override {k!r} from {OVERRIDES}", flush=True)
-    if cur.get(var) == value and not rejected:
+    if not common.write_override(var, value, OVERRIDES):
         return
-    cur[var] = value
-    os.makedirs(os.path.dirname(OVERRIDES), exist_ok=True)
-    with open(OVERRIDES + ".tmp", "w", encoding="utf-8") as f:
-        f.write("# Written by ha-kiosk-bridge (Home Assistant / MQTT). Overrides kiosk.env.\n")
-        for k, v in sorted(cur.items()):
-            f.write(f'{k}="{v}"\n')
-    os.replace(OVERRIDES + ".tmp", OVERRIDES)
     print(f"mqtt: {var}={value}", flush=True)
-    subprocess.run(["systemctl", "restart", "ha-kiosk-display"], check=False)
+    subprocess.run(["systemctl", "restart", restart], check=False)
 
 
 def wake_screen():

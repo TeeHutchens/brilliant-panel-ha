@@ -3,6 +3,10 @@ Copyright 2026 Mike Ippolito
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
+brilliant-panel-ha is a modified version of brilliant-ha-kiosk, changed by TeeHutchens
+(https://github.com/TeeHutchens) from 2026-12-07 on; docs/LOCAL-CHANGES.md and CHANGELOG.md list
+the changes. The changes are licensed under the same Apache License, Version 2.0.
+
 Earlier versions: releases before v1.3.0 (v1.0.0 through v1.2.1) were published under the MIT
 License. Copies of those releases keep the MIT terms they were distributed with. From v1.3.0 on,
 the project is licensed under the Apache License, Version 2.0.

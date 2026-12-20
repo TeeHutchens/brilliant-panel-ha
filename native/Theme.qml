@@ -23,11 +23,25 @@ QtObject {
     readonly property color amber: "#f5b54a"
     readonly property color amberSoft: "#3a2f1b"
     readonly property color onTint: "#231e16"      // whole-card tint when something is on
+    // Light tiles: the tile itself is the brightness slider, filled up to the level.
+    readonly property color fillFrom: "#33f5b54a"  // amber wash, lighter at the left (visible at low levels)...
+    readonly property color fillTo: "#4df5b54a"    // ...stronger toward the right
+    readonly property color filament: "#ffc45c"    // bright edge where the fill ends
+    readonly property color glow: "#73ffc45c"      // soft light just past that edge
+    readonly property color litBorder: "#3b3222"    // tile border while the light is on
+    readonly property color trackLine: "#2eeef0f3" // slider track along the bottom of a dimmable tile
     readonly property color blue: "#5ec2e8"
     readonly property color blueSoft: "#1b3038"
     readonly property color orange: "#ff8a4c"
     readonly property color green: "#7bd88f"
     readonly property color red: "#ff6b6b"
+    // Screensaver: text drawn straight on photos, over a dark fade along the bottom.
+    readonly property color photoBg: "#000000"       // behind the photos while one loads
+    readonly property color scrimMid: "#59000000"    // fade, halfway up
+    readonly property color scrim: "#d9000000"       // fade, at the bottom edge
+    readonly property color onPhoto: "#ffffff"
+    readonly property color onPhotoDim: "#ebebeb"
+    readonly property color photoShadow: "#b3000000" // 1px raised edge under text on photos
 
     readonly property real radius: 18 * u
     readonly property real gap: 10 * u

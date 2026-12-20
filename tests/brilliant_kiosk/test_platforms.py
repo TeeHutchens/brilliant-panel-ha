@@ -88,10 +88,14 @@ async def test_buttons(hass: HomeAssistant, panel: MagicMock, releases: MagicMoc
     panel.setup_command.assert_awaited_with("reapply")
     await press("rollback")
     panel.setup_command.assert_awaited_with("rollback")
+    await press("sync_photos")
+    panel.restart.assert_awaited_with("ha-kiosk-bridge")
 
     panel.restart.side_effect = CannotConnect("down")
     with pytest.raises(HomeAssistantError, match="Cannot connect"):
         await press("restart_kiosk")
+    with pytest.raises(HomeAssistantError, match="Cannot connect"):
+        await press("sync_photos")
 
 
 async def test_managed_buttons_absent_when_installs_not_managed(
@@ -435,3 +439,89 @@ async def test_two_panels_added_one_after_the_other_both_have_an_update_state(
         assert state is not None, entity
         assert state.state != "unavailable"
         assert state.attributes["friendly_name"]
+
+
+async def test_screensaver_numbers_show_the_panel_defaults_and_write_its_units(
+    hass: HomeAssistant, panel: MagicMock, releases: MagicMock
+) -> None:
+    await setup_entry(hass, make_entry())
+    # Unset on the panel: its own defaults (ha-kiosk-display.sh, native/Screensaver.qml).
+    assert _state(hass, "number", "screensaver_after") == "5.0"
+    assert _state(hass, "number", "photo_secs") == "15.0"
+    assert _state(hass, "number", "photo_level") == "12.0"
+    # Minutes shown, seconds stored.
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {ATTR_ENTITY_ID: entity_id(hass, "number", "screensaver_after"), "value": 10},
+        blocking=True,
+    )
+    panel.set_env.assert_awaited_with({"IDLE_DIM_SECS": "600"})
+    panel.restart.assert_awaited_with("ha-kiosk-display")
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {ATTR_ENTITY_ID: entity_id(hass, "number", "photo_secs"), "value": 30},
+        blocking=True,
+    )
+    panel.set_env.assert_awaited_with({"PHOTO_SECS": "30"})
+
+
+async def test_screensaver_numbers_read_the_panel(
+    hass: HomeAssistant, panel: MagicMock, releases: MagicMock
+) -> None:
+    panel.get_settings.return_value = {"KIOSK_MQTT": "1", "IDLE_DIM_SECS": "90", "PHOTO_SECS": "8"}
+    await setup_entry(hass, make_entry())
+    assert _state(hass, "number", "screensaver_after") == "1.5"
+    assert _state(hass, "number", "photo_secs") == "8.0"
+
+
+async def test_screensaver_switches(
+    hass: HomeAssistant, panel: MagicMock, releases: MagicMock
+) -> None:
+    await setup_entry(hass, make_entry())
+    # On by default, as on the panel.
+    assert _state(hass, "switch", "screensaver") == STATE_ON
+    assert _state(hass, "switch", "screensaver_weather") == STATE_ON
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {ATTR_ENTITY_ID: entity_id(hass, "switch", "screensaver_weather")},
+        blocking=True,
+    )
+    panel.set_env.assert_awaited_with({"SCREENSAVER_WEATHER": "0"})
+    panel.restart.assert_awaited_with("ha-kiosk-display")
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {ATTR_ENTITY_ID: entity_id(hass, "switch", "screensaver")},
+        blocking=True,
+    )
+    panel.set_env.assert_awaited_with({"SCREENSAVER": "1"})
+
+
+async def test_screensaver_switch_reads_off_values(
+    hass: HomeAssistant, panel: MagicMock, releases: MagicMock
+) -> None:
+    panel.get_settings.return_value = {
+        "KIOSK_MQTT": "1",
+        "SCREENSAVER": "0",
+        "SCREENSAVER_WEATHER": '"off"',
+    }
+    await setup_entry(hass, make_entry())
+    assert _state(hass, "switch", "screensaver") == STATE_OFF
+    assert _state(hass, "switch", "screensaver_weather") == STATE_OFF
+
+
+async def test_screensaver_switch_is_on_only_for_1_as_the_display_script_reads_it(
+    hass: HomeAssistant, panel: MagicMock, releases: MagicMock
+) -> None:
+    # ha-kiosk-display.sh shows photos only for SCREENSAVER=1; "yes" there means dim, not photos.
+    panel.get_settings.return_value = {
+        "KIOSK_MQTT": "1",
+        "SCREENSAVER": "yes",
+        "SCREENSAVER_WEATHER": "yes",
+    }
+    await setup_entry(hass, make_entry())
+    assert _state(hass, "switch", "screensaver") == STATE_OFF
+    assert _state(hass, "switch", "screensaver_weather") == STATE_ON

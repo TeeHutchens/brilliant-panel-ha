@@ -1,4 +1,4 @@
-"""Buttons: restart units, reboot, and (when installs are managed) reapply and rollback."""
+"""Buttons: restart units, sync photos, reboot, and (managed installs) reapply and rollback."""
 
 from __future__ import annotations
 
@@ -45,6 +45,13 @@ BUTTONS: tuple[BrilliantButtonDescription, ...] = (
         device_class=ButtonDeviceClass.RESTART,
         entity_registry_enabled_default=False,
         press_fn=lambda p: p.restart("ha-kiosk-voice"),
+    ),
+    BrilliantButtonDescription(
+        key="sync_photos",
+        translation_key="sync_photos",
+        # ponytail: restarting the bridge makes it sync screensaver photos ~20 s later (its first
+        # pass after start); a dedicated trigger needs a pybrilliantkiosk release.
+        press_fn=lambda p: p.restart("ha-kiosk-bridge"),
     ),
     BrilliantButtonDescription(
         key="reboot",

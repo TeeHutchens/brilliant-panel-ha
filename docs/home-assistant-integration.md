@@ -359,7 +359,7 @@ room is not known is called *Brilliant kiosk \<host\>*; entries made earlier as 
 name yourself; entity ids do not change): binary sensors for each kiosk service
 (`ha-kiosk`, display and bridge enabled by default, the others disabled), sensors for kiosk
 version, install state, memory used and load (load disabled by default), numbers for **Dim level**
-and **Minimum level**, a **Release channel** select, buttons (**Restart kiosk**, **Reboot panel**,
+and **Minimum level**, a **Release channel** select, buttons (**Restart kiosk**, **Sync photos**, **Reboot panel**,
 and disabled by default: **Restart voice**, **Reapply kiosk**, **Roll back kiosk**; the last two
 only with Manage installs) and an **update** entity.
 
@@ -380,6 +380,7 @@ The full list, on the device **"\<Room\> Brilliant kiosk"**:
 | Restart kiosk | button | enabled | Restarts `ha-kiosk.service`. |
 | Reboot panel | button (config) | enabled | Reboots the panel. |
 | Restart voice | button | disabled | Restarts `ha-kiosk-voice.service`. |
+| Sync photos | button | enabled | Restarts `ha-kiosk-bridge.service`, which fetches screensaver photos from Home Assistant about 20 s after it starts instead of at the next `PHOTO_SYNC_MINS` check. The panel's own wired load can't be switched from its screen for those few seconds. |
 | Reapply kiosk | button (config) | disabled | `ha-kiosk-setup reapply`: re-activates the current release, for example after a firmware update. Needs **Manage installs**. |
 | Roll back kiosk | button (config) | disabled | `ha-kiosk-setup rollback`: activates the previous release. Needs **Manage installs**. |
 

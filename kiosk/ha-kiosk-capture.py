@@ -42,25 +42,42 @@ from socketserver import ThreadingMixIn
 sys.path.insert(0, "/etc/ha-kiosk")
 
 ENV = os.environ
+_COMMON = None
 _TOPICS = None
 
 
-def _topics():
-    """The shared record of published discovery configs (ha-kiosk-common.py, next to this file)."""
-    global _TOPICS
-    if _TOPICS is None:
+def _common():
+    """ha-kiosk-common.py (shared settings rules and discovery record), installed next to this file."""
+    global _COMMON
+    if _COMMON is None:
         import importlib.util
         spec = importlib.util.spec_from_file_location(
             "ha_kiosk_common", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ha-kiosk-common.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        _TOPICS = mod.DiscoveryTopics()
+        _COMMON = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_COMMON)
+    return _COMMON
+
+
+def _topics():
+    """The shared record of published discovery configs."""
+    global _TOPICS
+    if _TOPICS is None:
+        _TOPICS = _common().DiscoveryTopics()
     return _TOPICS
+
+
+def _camera_denied():
+    """Deny wins: kiosk.env (this process's environment) or the panel's Settings tab (overrides.env)."""
+    c = _common()
+    overrides = c.read_env(ENV.get("HA_KIOSK_OVERRIDES") or c.OVERRIDES_ENV)
+    return c.camera_denied({c.ALLOW_CAMERA: ENV.get(c.ALLOW_CAMERA, "")}, overrides)
+
+
 RATE, CHUNK = 16000, 1024                      # 16 kHz mono S16_LE, 64 ms chunks
 PORT = int(ENV.get("CAPTURE_PORT", "10720"))
 _DENY = ("0", "off", "false", "no")
 MIC_DENIED = ENV.get("ALLOW_MIC", "").strip().lower() in _DENY        # privacy lock (deny wins)
-CAM_DENIED = ENV.get("ALLOW_CAMERA", "").strip().lower() in _DENY
+CAM_DENIED = _camera_denied()
 AUDIO = not MIC_DENIED
 VIDEO = ENV.get("CAPTURE_VIDEO", "0") == "1" and not CAM_DENIED
 MAX_SECS = max(1.0, float(ENV.get("CAPTURE_MAX_SECS", "30")))

@@ -52,6 +52,18 @@ Item {
         return "";
     }
     // POST a command to the bridge; cb(result) with {ok, error}
+    // GET from the panel's own bridge (ha-kiosk-bridge.py, 127.0.0.1:8765); cb gets the parsed JSON
+    // reply, or {ok: false, error} when the bridge doesn't answer.
+    function bridgeGet(path, cb) {
+        var x = new XMLHttpRequest();
+        x.onreadystatechange = function () {
+            if (x.readyState !== XMLHttpRequest.DONE) return;
+            var r = { ok: false, error: "no reply from the panel service" };
+            try { if (x.status === 200) r = JSON.parse(x.responseText); } catch (e) {}
+            if (cb) cb(r);
+        };
+        x.open("GET", "http://127.0.0.1:8765" + path); x.send();
+    }
     function bridgePost(path, body, cb) {
         var x = new XMLHttpRequest();
         x.onreadystatechange = function () {

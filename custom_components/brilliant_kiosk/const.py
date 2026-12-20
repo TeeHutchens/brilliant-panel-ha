@@ -8,6 +8,11 @@ from typing import Final
 
 DOMAIN: Final = "brilliant_kiosk"
 
+#: Where the integration serves its dashboard cards (the frontend/ folder).
+FRONTEND_URL: Final = f"/{DOMAIN}/frontend"
+#: The module every dashboard loads; it imports the rest of frontend/ itself.
+CARDS_MODULE: Final = "brilliant-cards.js"
+
 CONF_HOST_KEY: Final = "host_key"
 CONF_PRIVATE_KEY: Final = "private_key"
 CONF_NEW_HOST_KEY: Final = "trust_new_key"

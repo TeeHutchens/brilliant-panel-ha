@@ -72,7 +72,11 @@ build_photos() {
         mix) list_stock >> "$out.tmp"; src="$src + Brilliant stock art" ;;
         *) [ -s "$out.tmp" ] || { list_stock > "$out.tmp"; src="Brilliant stock art"; } ;;
     esac
-    mv "$out.tmp" "$out"
+    # The same photo can sit in two folders under different names (kiosk.env's own photos, and HA's
+    # photo sync, which names files after their media path): keep one file per byte size.
+    # ponytail: two different photos of exactly equal size lose one; hash the ties if that ever bites.
+    while IFS= read -r f; do echo "$(wc -c < "$f") $f"; done < "$out.tmp" \
+        | awk '!seen[$1]++ { sub(/^ *[0-9]+ /, ""); print }' > "$out.new" && mv "$out.new" "$out" && rm -f "$out.tmp"
     echo "display: $(wc -l < "$out") screensaver photos ($src)"
 }
 

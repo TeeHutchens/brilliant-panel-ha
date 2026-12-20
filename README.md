@@ -1,324 +1,340 @@
-# Brilliant → Home Assistant Panel
+# brilliant-panel-ha (beta)
 
-**Turn a Brilliant smart-home control into a fast, dark, native Home Assistant wall panel, while
-it keeps working as a light switch.**
+**Turn a Brilliant Control into a local Home Assistant light panel. No cloud, no account, and it
+keeps working when the internet is down.**
 
-[![Latest stable](https://img.shields.io/github/v/release/MikeI-Code/brilliant-ha-kiosk?label=stable&sort=semver&style=flat-square)](https://github.com/MikeI-Code/brilliant-ha-kiosk/releases/latest)
-[![Latest nightly](https://img.shields.io/github/v/release/MikeI-Code/brilliant-ha-kiosk?include_prereleases&filter=nightly-*&label=nightly&color=orange&style=flat-square)](https://github.com/MikeI-Code/brilliant-ha-kiosk/releases?q=nightly&expanded=true)
+[![Latest beta](https://img.shields.io/github/v/release/TeeHutchens/brilliant-panel-ha?include_prereleases&label=beta&color=orange&style=flat-square)](https://github.com/TeeHutchens/brilliant-panel-ha/releases)
 [![Changelog](https://img.shields.io/badge/changelog-read-blue?style=flat-square)](CHANGELOG.md)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/teenottea)
 
 <p align="center">
-  <img src="docs/images/home.png" width="19%" alt="Home tab: clock, weather, forecast, scenes and lights">
-  <img src="docs/images/lights.png" width="19%" alt="Lights tab">
-  <img src="docs/images/climate.png" width="19%" alt="Climate tab with thermostats">
-  <img src="docs/images/sonos.png" width="19%" alt="Music tab with transport, volume and grouping">
-  <img src="docs/images/house.png" width="19%" alt="House tab with presence, appliances and temperatures">
+  <img src="docs/images/panel-home.jpg" width="24%" alt="Living Room tab: clock and weather header, All lights off, light tiles filled to their level">
+  <img src="docs/images/panel-kitchen.jpg" width="24%" alt="Kitchen tab with four light tiles">
+  <img src="docs/images/panel-settings.jpg" width="24%" alt="Settings tab on the panel: Voice assistant, Camera, Motion wake">
+  <img src="docs/images/panel-screensaver.jpg" width="24%" alt="Screensaver: a photo with the clock and weather">
 </p>
-<p align="center">
-  <img src="docs/images/security.png" width="19%" alt="Security tab: Ring alarm, Schlage lock, doorbells and cameras">
-  <img src="docs/images/capture.png" width="19%" alt="Capture tab: voice clip, snapshot and video clip">
-  <img src="docs/images/saver.jpg" width="19%" alt="Screensaver with clock and local weather">
-  <img src="docs/images/dim.png" width="19%" alt="Two-finger dimming with a live percentage readout">
-</p>
-<p align="center"><sub>Second row: Security (camera pictures blanked for this screenshot), Capture, the screensaver with local weather, and two-finger dimming.</sub></p>
+<p align="center"><sub>A two-gang Brilliant Control running this fork: Living Room, Kitchen, the built-in Settings tab, and the screensaver.</sub></p>
 
-Brilliant panels are great hardware: a 720×1280 touchscreen, a dimmer, Wi-Fi, a speaker and
-microphones in a light-switch box. This project replaces the stock touchscreen app with a
-**native Qt Quick interface that talks to Home Assistant directly**. It keeps Brilliant's own
-background services, so the wired light, HomeKit and over-the-air updates keep working.
+This fork replaces the panel's stock software with a fast, native screen that talks **straight to
+Home Assistant on your network**. The panel stops reporting to Brilliant's cloud, which it doesn't
+need in order to switch your lights. As long as the power is on and Home Assistant is reachable on
+your LAN, the panel works, internet or not.
 
-**Install it from Home Assistant, no command line needed:** add the **Brilliant Kiosk**
-integration from the Marketplace (`MikeI-Code/ha-brilliant-kiosk`), enter your panel's address and
-password, and it installs the kiosk and keeps it updated. See the [Quick start](#quick-start).
+It's built for one job: **one panel as the hub for your lights.** The setup it's tested on is a
+single two-gang panel controlling 9 Brilliant lights through Home Assistant.
 
-Nothing is hacked or jail-broken. You switch on Brilliant's own **Root SSH Login** setting so Home
-Assistant can reach the panel, and everything this project installs lives in `/etc` and `/var`,
-which survive Brilliant's OS updates. Prefer scripts? The alternate way is to clone this repo and
-run `scripts/install.sh` over SSH yourself ([option B](#option-b-install-from-the-command-line)).
-Either way, one command undoes it all.
+> **Beta.** Install it from the command line (below): the Home Assistant Marketplace install
+> still gets the original project, not this fork.
+
+## Support
+
+This fork is a hobby project. If it saves you a panel, you can buy me a coffee on
+[Ko-fi](https://ko-fi.com/teenottea). The projects it's built on deserve it more:
+
+- Mike Ippolito, brilliant-ha-kiosk: [Buy Me a Coffee](https://www.buymeacoffee.com/mikeimb)
+- Bryan Li, brilliant-mqtt: [Ko-fi](https://ko-fi.com/bryanli) or
+  [GitHub Sponsors](https://github.com/sponsors/btli)
 
 ---
 
-## Why build on Brilliant hardware
+## What this is, and why I made it
 
-There are cheaper ways to put a touchscreen on a wall: an ESP32 display, an old tablet. This
-project deliberately builds on Brilliant panels, and I think the hardware and the team behind it
-are worth supporting. *I'm not an employee of Brilliant or otherwise tied to the company; this is
-a user's view.*
+**What:** a version of Mike Ippolito's brilliant-ha-kiosk with Brilliant's own side taken out.
+The panel's screen, its settings and its light controls all come from Home Assistant, and nothing
+goes to Brilliant's cloud.
 
-**What a Brilliant panel brings that a generic ESP32 panel can't:**
+**Why:** I like Home Assistant better than Brilliant's app, and I wanted my panel to be one thing:
+a fast wall switch for my lights that answers to Home Assistant and nothing else. A panel doesn't
+need to report to a cloud service to turn on a lamp in the next room, and it shouldn't stop working
+when the internet does. I made this for my own house, a single panel and 9 lights, and I'm sharing
+it in case it suits yours.
 
-* **Integrations Home Assistant doesn't have.** Brilliant's own software links to Ring (doorbells,
-  cameras and the **Ring Alarm**) and Schlage locks through each company's account linking, and
-  keeps those links working. Home Assistant's Ring integration has no Ring Alarm support (at the
-  time of writing); on a Brilliant panel this project shows the alarm and arms or disarms it, by
-  using Brilliant's integration, which you link in the Brilliant app. Schlage locks work the same
-  way, through Brilliant's own link.
-* **An engineering team and back-end services.** Account linking, token refresh, cloud services
-  and firmware updates are maintained by people whose job it is, not by you on a weekend.
-* **Hardware made for the wall box.** A line-voltage dimmer that reports power and temperature, a
-  microphone array, a speaker, a camera and motion sensing, in the space of a light switch.
-* **Support for real devices.** When a vendor changes an API or a login flow, it's Brilliant's
-  team that adapts. This project keeps using their services instead of re-implementing them.
+**Most of the work isn't mine.** Two projects did the hard parts, and you should look at them first:
 
-A generic ESP32 panel is a great way to tinker, but you become the integration team, the back end
-and the support desk. If this project is useful to you, support Brilliant: buy their panels and
-plugs, keep your Brilliant account and integrations linked, and leave their services running.
-That's why this project only replaces the screen and never removes Brilliant's background services.
+- **[brilliant-ha-kiosk](https://github.com/MikeI-Code/brilliant-ha-kiosk)** by Mike Ippolito
+  ([@MikeI-Code](https://github.com/MikeI-Code)) worked out how to put a Home Assistant screen on
+  a Brilliant panel at all: the installer, the native screen, the Home Assistant integration. It
+  also does far more than this fork (voice, intercom, cameras, many panels, installing from Home
+  Assistant). If you want those, use it instead.
+- **[brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt)** by Bryan Li
+  ([@btli](https://github.com/btli)) is what lets Home Assistant control Brilliant's switches and
+  dimmers locally. This fork depends on it: without it there are no lights to control.
 
----
+If either one is useful to you, please support them (links under [Support](#support)).
 
-## Features
+**This is what I run at home**, so when something breaks I'll be fixing it as it comes up. If you
+have ideas or want to contribute, be my guest. My one rule: **test it on a real panel yourself**,
+and say which device you tested on (model, gangs, firmware, Home Assistant and brilliant-mqtt
+versions), so we all know what works on which hardware and what doesn't. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## What it does
 
 | | |
 |---|---|
-| ⚡ **Native and fast** | Qt Quick on the GPU, talking to HA's websocket API. Instant taps, smooth scrolling and swiping, about 350 MB of RAM to spare. |
-| 🏠 **Ready-made tabs** | Home (clock, weather, 5-day forecast, scenes, key lights, thermostats, now playing), Lights, Climate, Music, House, plus **Security** when Brilliant reports Ring or Schlage devices. Swipe or tap to switch. |
-| ✏️ **Edit screens in Home Assistant** | Lay out the panel in HA's own drag-and-drop dashboard editor. Every panel rebuilds within a second of pressing **Save**. |
-| 🎨 **Same look in Home Assistant** | A matching HA theme (`ha/themes/brilliant-kiosk.yaml`) gives HA's web interface and phone app the panel's colours. |
-| 💡 **Local control of the wired light** | The panel dims its own load directly over Brilliant's message bus, in about 0.1 s, even if Home Assistant is down. |
-| ✌️ **Multi-touch gestures** | Two fingers up/down dim the room light, a two-finger tap toggles it, three fingers up/down set the room's speaker volume, plus your own custom gestures. |
-| 🎵 **One music screen for any player** | Works with whatever music integration Home Assistant has: Sonos, WiiM/LinkPlay, Music Assistant, Bluesound, Google Cast, Spotify and more. Room picker, album art, transport, volume, sources, grouping with a volume per speaker, and the player's favorites or library as tap-to-play tiles. Buttons the player doesn't support are hidden. |
-| 🌙 **Night mode, screensaver, motion wake** | Screen off overnight, a photo slideshow with a clock when idle (your photos from a folder or uploaded in Home Assistant), and it wakes when you walk up. |
-| 📡 **Shows up in Home Assistant** | Optional MQTT discovery: each panel becomes an HA device with its wired light, power, motion, display state, screensaver/night switches, and gestures as automation triggers. |
-| 🔆 **Smart dimming** | Brightness follows the room: from an HA light sensor if you have one, otherwise from the sun and the room's lights. |
-| 🎙️ **Home Assistant voice satellite** | Optional (`KIOSK_VOICE=1`): the panel's mic and speaker become an Assist satellite over the Wyoming protocol. Add it with HA's built-in Wyoming integration; push-to-talk or HA wake word, plus announcements. No extra packages on the panel. ([Voice](docs/MANUAL.md#29-voice-assistant-and-announcements-optional-off-by-default)) |
-| 🔔 **Doorbell pop-up** | Ring doorbells (through Brilliant's own Ring link) wake the panel and show that door's camera full-screen. Camera cards from HA dashboards work as tiles too. An old picture shows its age ("From yesterday 4:31 PM") instead of passing for live. |
-| 📹 **Live camera video** | H.264 cameras play live in the full-screen view on the panel's hardware video decoder; others show refreshed stills. Pinch to zoom, drag to pan, double-tap to reset. ([Cameras](docs/MANUAL.md#3-using-the-panel)) |
-| 🎥 **Ring live video and fresh pictures** | With the community ring-mqtt add-on, Ring cameras play live on the panel and their tiles get a fresh still every few minutes. The Brilliant Kiosk integration offers to install and sign it in from *Settings → Repairs*. ([Ring cameras](docs/MANUAL.md#ring-cameras-fresh-pictures-and-live-video)) |
-| 🔠 **Larger text** | `TEXT_SCALE` (1.0 to 1.5, also a **Text size** select in Home Assistant) enlarges names, states, headings and buttons for reading from across the room; tiles grow to fit, the tab bar can switch to icons only, and the alarm screens use shorter words. |
-| 🛡️ **Ring Alarm and Schlage locks** | Alarm status on the Home screen, arm / disarm with your code, and lock / unlock (two taps to unlock), through Brilliant's integrations. Home Assistant gets read-only status. If a Brilliant update changes something, only the affected control switches off, with the reason on the panel and in HA. ([How this works](docs/MANUAL.md#how-the-alarm-and-lock-control-works)) |
-| 🏢 **Multi-unit ready (lite groups)** | For duplexes and rentals: group panels by unit with shared settings, keep the intercom inside the unit, limit each panel to its own doors and locks (or view only), and lock the mic or camera where needed. ([How it works and what it doesn't isolate](docs/MANUAL.md#213-multi-unit-and-rental-properties-lite-groups)) |
-| 🔒 **Private by design** | Your HA token, passwords and layout live in a git-ignored `.private/` folder. The local bridge listens on localhost only. |
-| 🧩 **Manage panels from Home Assistant** | The **Brilliant Kiosk** integration installs, updates and rolls back the kiosk, shows each panel's health, and changes its settings, and can set up Ring live video (ring-mqtt), all from Home Assistant. Install it from the Marketplace: [MikeI-Code/ha-brilliant-kiosk](https://github.com/MikeI-Code/ha-brilliant-kiosk). |
+| **Local only** | The panel talks to Home Assistant over your LAN. Its outbound traffic to Brilliant's cloud (ports 443 and 40443) is blocked. |
+| **No more reboots every 2 hours** | With no cloud to reach, Brilliant's cloud client retries every ~12 s and leaks memory each time, so the panel runs out of memory and reboots about every 2 hours. The cloud block stops it: in testing the panel ran 19+ hours without a reboot. |
+| **Native and fast** | A Qt Quick interface on the panel's GPU, not a web page. Taps respond instantly. |
+| **Light tiles you drag** | Each light is a tile filled to its level. Tap to switch it, drag sideways to dim from where it is. |
+| **Laid out in Home Assistant** | Each view of one HA dashboard is a tab on the panel. Edit it in HA's dashboard editor and the panel redraws within a second of **Save**. |
+| **Settings on the panel** | A Settings tab, always last, changes Motion wake and the Camera lock at the panel itself, even with Home Assistant down. |
+| **Wired light and slider strips** | The panel's own load and its slider strips work directly over Brilliant's message bus, without Home Assistant. |
+| **A screen that behaves** | Wakes when you walk up, a photo screensaver with the clock and weather, night mode, and brightness that can follow a light sensor in Home Assistant (`LIGHT_SENSOR`). |
+| **Lean** | Optional `BRILLIANT_PRUNE=1` switches off 19 Brilliant services a lights hub doesn't use (29 → 10), freeing about 300 MB of memory. |
+| **The same look in Home Assistant** | The layout dashboard draws its cards the way the panel does, so what you add in HA looks like the panel at once. Panel-style cards and a theme for your other dashboards too. |
 
+<p align="center">
+  <img src="docs/images/panel-home.jpg" width="40%" alt="The panel's Living Room tab">
+  <img src="docs/images/ha-panel-layout.jpg" width="48%" alt="The same Living Room in Home Assistant's Panel Layout dashboard, drawn the way the panel draws it">
+</p>
+<p align="center"><sub>Left: the panel. Right: the dashboard in Home Assistant that it is laid out from, with the panel view.</sub></p>
 
----
-
-## Releases
-
-There are two release channels. Both ship the same kind of checksummed install bundle.
-
-| Channel | Where | What it is |
-| --- | --- | --- |
-| **Stable** | [Latest release](https://github.com/MikeI-Code/brilliant-ha-kiosk/releases/latest) · tags `vX.Y.Z` | Tested releases. Use this unless you want to try new features early. |
-| **Nightly** | [Nightly prereleases](https://github.com/MikeI-Code/brilliant-ha-kiosk/releases?q=nightly&expanded=true) · branch [`nightly`](https://github.com/MikeI-Code/brilliant-ha-kiosk/tree/nightly) | Built each night when the `nightly` branch changed. New work, including integrations with other services, lands here first. May have rough edges. |
-
-What changed, and what is waiting on the nightly channel: [**CHANGELOG.md**](CHANGELOG.md).
-
-Installed from Home Assistant, a panel offers each new stable release in *Settings → Updates*;
-the panel's **Release channel** select switches it to nightly. From the command line, check the
-channel out before running the installer: `git checkout vX.Y.Z` (the newest stable) or
-`git checkout nightly && git pull`. Going back is the same `scripts/install.sh` from the other
-checkout.
-
-## Quick start
-
-> Full step-by-step instructions, every setting, and troubleshooting are in the
-> **[Manual](docs/MANUAL.md)**.
-
-There are two ways to install. **Most people should use Home Assistant**: no command line, no
-cloning, and updates show up in *Settings → Updates* like any other.
-
-**You need:** a Brilliant Control on your Wi-Fi and Home Assistant on the same network, with the
-**MQTT** integration set up (for example the Mosquitto broker add-on). The panel publishes its
-light, motion and screen switches there.
-
-### Option A: install from Home Assistant (recommended)
-
-1. **Turn on SSH on the panel.** This is a switch in Brilliant's own settings, not a hack: open
-   *Advanced Settings* and enable **Root SSH Login** (see the
-   [manual](docs/MANUAL.md#21-turn-on-ssh-on-the-panel) for its caveats). Note the panel's IP
-   address and the root password it shows. You won't need to open an SSH session yourself.
-2. **Add the integration.** Home Assistant 2026.11 or newer: **Settings → Marketplace → Add from
-   link**, enter `MikeI-Code/ha-brilliant-kiosk`, install **Brilliant Kiosk**, and restart when
-   asked. *(Home Assistant 2026.10.4 to 2026.10: in HACS, add
-   `https://github.com/MikeI-Code/ha-brilliant-kiosk` as a custom repository of type
-   **Integration**, then download Brilliant Kiosk.)*
-3. **Add your panel.** **Settings → Devices & services → Add integration → Brilliant Kiosk**.
-   Enter the panel's IP address and root password, and confirm its SSH host key (nothing is sent
-   to the panel before you do).
-4. **Install the kiosk.** Home Assistant sees the panel has no kiosk yet and offers to install
-   it. Leave **Install the kiosk now** ticked, and fill in the Home Assistant URL the panel should
-   use, a long-lived access token (your profile → *Security* → *Long-lived access tokens*), and
-   your MQTT broker's address and login. The panel restarts its screen into the new interface
-   (about 30 s). Repeat steps 3 and 4 for each panel.
-5. **Design the screens** (see [below](#design-the-screens)).
-
-From then on, each panel is a device in Home Assistant (named after its Brilliant room, for
-example *Kitchen Brilliant kiosk*) with its health, settings, restart and rollback buttons, and an
-update entity for new kiosk releases. Details:
-[Home Assistant integration](docs/home-assistant-integration.md).
-
-### Option B: install from the command line
-
-For people who prefer scripts, or manage many panels from one config. You need a computer with
-`bash` (Linux, macOS, or Git Bash on Windows) plus `ssh` or PuTTY's `plink`.
-
-1. **Turn on SSH on the panel**, as in option A, step 1.
-2. **Clone this repo** and create your private config:
-   ```bash
-   git clone https://github.com/MikeI-Code/brilliant-ha-kiosk.git
-   cd brilliant-ha-kiosk
-   mkdir -p .private
-   cp config/kiosk.env.example  .private/kiosk.env     # settings for ALL panels: HA address, features
-   cp config/panel.env.example  .private/panel1.env    # how to reach panel1: IP + root password
-   ```
-   Add `.private/panel2.env`, `panel3.env`, ... for more panels (address only). If one panel needs
-   different settings, add `.private/panel2.kiosk.env` with just those lines (see
-   `config/panel.kiosk.env.example`); without it, the panel uses `kiosk.env` as is.
-3. **Create a Home Assistant token** (your profile → *Security* → *Long-lived access tokens*) and
-   save it as `.private/token`.
-4. **Install:**
-   ```bash
-   scripts/install.sh panel1     # one panel
-   scripts/install.sh all        # every panel in .private/ (panel1.env, panel2.env, ...)
-   ```
-   The panel restarts its screen into the new interface (about 30 s).
-
-You can still add the integration afterwards (option A, steps 2 and 3) to manage these panels
-from Home Assistant; it detects the installed kiosk and skips the install step.
-
-**Many panels, one setup.** All panels share `.private/kiosk.env` and the same HA dashboard, so
-ten panels need no more configuration than one:
-
-| File | Per | Holds |
-|---|---|---|
-| `.private/kiosk.env` | all panels | the settings |
-| `.private/panelN.env` | panel (required) | only how to reach it: IP and password |
-| `.private/panelN.kiosk.env` | panel (optional) | only what differs for that panel: its wired light, room speakers, or a feature turned on or off just there |
-
-`scripts/install.sh all` upgrades every panel and re-applies these settings. It never changes your
-files in `.private/`, and per-panel features are kept because they live in `panelN.kiosk.env`; only
-edits made by hand on a panel are replaced. Choices made from HA switches (screensaver, night mode,
-...) are kept too.
-
-### Design the screens
-
-In HA go to *Settings → Dashboards → Add dashboard*, choose *New dashboard from scratch* and give
-it the URL **`panel-layout`**. Add cards in HA's editor; every panel rebuilds within a second of
-pressing **Save**. Each view becomes a tab. *(Optional: `scripts/publish_layout.py
-native/layout.example.json` fills a new dashboard with a starter layout to edit, instead of
-starting empty.)*
-
-### Safety net
-
-Every install checks itself, whichever way you installed: if the new version doesn't come up and
-connect to Home Assistant within a minute, the panel goes back to the previous version on its own.
-
-To go back to the stock Brilliant interface at any time: `scripts/uninstall.sh panel1` (or
-`ha-kiosk-setup uninstall` on the panel).
-
----
-
-## How it works
+## How it fits together
 
 ```mermaid
 flowchart LR
-  subgraph Panel["Brilliant panel (i.MX6, Linux)"]
-    UI["Native UI<br/>Qt Quick (qmlscene)"]
-    DISP["ha-kiosk-display<br/>backlight · night · screensaver<br/>motion wake · smart dim · CPU"]
-    BR["ha-kiosk-bridge<br/>127.0.0.1:8765"]
-    BUS[("Brilliant message bus<br/>(Thrift over a Unix socket)")]
-    HW["Brilliant services<br/>dimmer · faceplate · HomeKit · OTA"]
-    UI -- "/load" --> BR --> BUS --- HW
-    DISP -. "state files" .- UI
+  subgraph Panel["Brilliant panel"]
+    UI["Panel screen<br/>(this project)"]
+    CORE["Brilliant core services<br/>message bus · wired load · mesh"]
+    BM["brilliant-mqtt agent"]
+    UI --- CORE --- BM
   end
-  HA["Home Assistant"]
-  UI <-- "websocket API<br/>states · services · layout" --> HA
-  DISP -- "REST: sun, lights, lux" --> HA
-  BR <-- "MQTT discovery<br/>(optional)" --> HA
+  HA["Home Assistant<br/>(on your LAN)"]
+  SW["Brilliant light switches<br/>(Bluetooth mesh)"]
+  CLOUD["Brilliant cloud"]
+  UI <-- "websocket: states, services, layout" --> HA
+  BM <-- "MQTT" --> HA
+  CORE <-- "mesh" --> SW
+  CORE -. "blocked" .-> CLOUD
 ```
 
-* The stock touchscreen app (`switch_ui_app`) is disabled. Everything else Brilliant runs keeps
-  running.
-* `ha-kiosk.service` runs the UI (`native/main.qml`) on the GPU. Its layout comes from an HA
-  dashboard (or a local `layout.json`) and is cached on the panel for offline boots.
-* `ha-kiosk-display` owns the screen: backlight, night schedule, screensaver, motion wake, smart
-  dimming and the CPU governor. A small systemd drop-in stops Brilliant's own screen-off logic from
-  fighting it.
-* `ha-kiosk-bridge` talks to Brilliant's message bus, so the screen can control the wired load
-  directly. With MQTT configured, it also publishes the panel to Home Assistant as a device. The bus protocol is documented in
-  [docs/hardware-and-services.md](docs/hardware-and-services.md).
+- **The screen** (`native/`, `kiosk/`) replaces Brilliant's touchscreen app and connects to Home
+  Assistant's websocket API with a long-lived token.
+- **Brilliant's core services** keep running underneath: the message bus, the wired load, the
+  faceplate and the Bluetooth mesh that reaches your other Brilliant switches.
+- **[brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt)**, a separate community
+  project, brings those mesh switches into Home Assistant as lights. You need it for every light
+  that isn't the panel's own.
 
----
+**If the internet goes down:** nothing changes on the panel. Only Home Assistant integrations that
+need the internet stop, such as the weather forecast.
+**If Home Assistant goes down:** the panel's own light, its slider strips and the Settings tab still
+work; tiles for other lights wait for Home Assistant to come back.
 
-## Home Assistant integration
+## Install
 
-The `brilliant_kiosk` integration manages your panels from Home Assistant over SSH: kiosk version
-and service health, updates and rollback (with stable and nightly channels), settings, restarts,
-redacted logs, Brilliant message-bus variables, and repair notices. It adds the management side to
-the entities the kiosk already publishes over MQTT, and names each panel after its Brilliant room
-(for example *Kitchen Brilliant kiosk*).
+**You need:** a Brilliant Control on your Wi-Fi; Home Assistant on the same network with
+[brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt) set up for your switches; and a
+computer with `bash`, `ssh` and GNU `tar` (macOS: `brew install gnu-tar`).
 
-1. **Home Assistant 2026.11 or newer:** **Settings → Marketplace → Add from link**, enter
-   `MikeI-Code/ha-brilliant-kiosk`, install, and restart when asked. (Older versions: add the same
-   repository to HACS as a custom repository of type *Integration*. Don't add this repository,
-   `brilliant-ha-kiosk`, to HACS or the Marketplace: its releases are panel software.)
-2. **Settings → Devices & services → Add integration → Brilliant Kiosk**. Panels running a current
-   kiosk are discovered over MQTT with their address filled in. Enter the panel's SSH password or
-   private key and confirm its SSH host key (nothing is sent before that).
+1. **Turn on SSH on the panel.** In the panel's *Advanced Settings*, enable **Root SSH Login**
+   (a Brilliant setting, not a hack; see the [manual](docs/MANUAL.md#21-turn-on-ssh-on-the-panel)).
+   Note the panel's IP address and the root password it shows.
+2. **Get the code and make your private config:**
+   ```bash
+   git clone https://github.com/TeeHutchens/brilliant-panel-ha.git
+   cd brilliant-panel-ha
+   git checkout v2026.12.0b1
+   mkdir -p .private
+   cp config/kiosk.env.example .private/kiosk.env    # settings
+   cp config/panel.env.example .private/panel1.env   # panel IP + root password
+   ```
+   In `.private/kiosk.env`, set `HA_URL` to your Home Assistant's LAN address. For a lights hub,
+   also set `BRILLIANT_PRUNE=1`. Voice, intercom and capture are off by default; leave them off.
+3. **Make a Home Assistant token:** your profile → *Security* → *Long-lived access tokens*. Save it
+   as `.private/token`.
+4. **Install:** `scripts/install.sh panel1`. The panel restarts into the new screen in about
+   30 seconds. If it doesn't come up and connect within a minute, it goes back to the previous
+   version on its own.
+5. **Lay out the screens:** in Home Assistant, *Settings → Dashboards → Add dashboard → New
+   dashboard from scratch*, URL **`panel-layout`**. Each view becomes a tab; add your lights
+   ([Changing the screens](#changing-the-screens)). To see each view in HA the way the panel draws
+   it, set its type to `custom:brilliant-panel-view` ([below](#the-panel-look-in-home-assistant)).
+   The panel draws tile, button, entities, glance, grid, stack, conditional, heading, weather and
+   thermostat cards, and the panel-style cards. It skips cards it can't draw (markdown, area, map)
+   and names them in its log (`scripts/logs.sh panel1`).
+6. **Optional: the integration,** for the panel-style cards in Home Assistant and the
+   [screensaver settings](#screensaver-from-home-assistant). Copy `custom_components/brilliant_kiosk`
+   into Home Assistant's `/config/custom_components/`, restart Home Assistant, then *Settings →
+   Devices & services → Add integration → **Brilliant Kiosk***, with the panel's IP address, `root`
+   and its root password. The kiosk is already installed, so it just connects. Don't add it from
+   the Home Assistant Marketplace: that installs the original project.
 
-New versions then appear in **Settings → Updates**. The integration's code, tests and CI live in
-this repository; [MikeI-Code/ha-brilliant-kiosk](https://github.com/MikeI-Code/ha-brilliant-kiosk)
-is its Home Assistant distribution. It talks to the panels through the
-[pybrilliantkiosk](https://pypi.org/project/pybrilliantkiosk/) library in `lib/pybrilliantkiosk`.
+Everything in `.private/` stays on your computer and is never committed.
 
-Full documentation: [docs/home-assistant-integration.md](docs/home-assistant-integration.md)
-(installation, removal, configuration and installation parameters, entities, every action with
-examples, repairs, polling, automations, known limitations, supported devices, troubleshooting).
+## Updating
 
----
+- **The layout:** edit the `panel-layout` dashboard in Home Assistant. The panel picks up the
+  change within a second of **Save**; nothing to install.
+- **The software:** `git pull`, check out the newest tag, and run `scripts/install.sh panel1`
+  again. Your settings in `.private/` are kept.
+- **Coming next:** an **Update** row on the panel's Settings tab (see [Goals](#goals)).
+
+To go back to Brilliant's stock screen: `scripts/uninstall.sh panel1`.
+
+## Changing the screens
+
+Everything happens on the `panel-layout` dashboard in Home Assistant: open it, click the pencil,
+and the panel redraws within a second of each **Save**.
+
+| To | In Home Assistant |
+|---|---|
+| **Add a device** | **Add card** → *By entity* → pick it → the **Tile** suggestion → **Save**. It must be in HA already (brilliant-mqtt, or any other integration). |
+| **Edit one** | Tap its card. Name, icon and width (*Layout* → columns: 12 full, 6 half, 4 third, 3 quarter) are what the panel uses. |
+| **Remove one** | The card's **⋮** menu → **Delete**. The same menu duplicates, copies and cuts. |
+| **Reorder** | Cut a card and paste it where it goes, or use the raw configuration editor. |
+| **Add a tab** | The **+** after the views: a title, and an icon (the panel's bottom bar shows it). Then the view's **⋮** → *Edit in YAML* and set `type: custom:brilliant-panel-view` so HA draws it the panel's way; Home Assistant's own view types are all its editor offers. The panel draws a tab either way. |
+| **Remove a tab** | Delete its view. |
+
+The bottom bar is the dashboard's views, in order, then **Settings**, which is built into the
+panel: always last, and working with Home Assistant down. Tabs share the bar's width. A view whose
+path is `music` becomes the panel's music tab, and one whose path is `screensaver` is no tab at all
+([Screensaver from Home Assistant](#screensaver-from-home-assistant)).
+
+**What each device becomes on the panel** (and in HA's panel view): a light is a fill tile (tap to
+switch, drag to dim); a switch a toggle; a scene, script or button a button; a cover or valve has
+open, stop and close, and a position bar; a lock locks in one tap and unlocks in two; a fan or
+humidifier toggles and has a speed bar; a sensor or binary sensor shows its reading; a number has a
+bar or − / +; a select its options; a thermostat its reading and − / +. Cameras and media players
+are drawn by the panel, and stay Home Assistant's own cards in HA.
+
+## Screensaver from Home Assistant
+
+With this repo's integration ([Install](#install), step 6), the panel's device page in
+Home Assistant (*Settings → Devices*, the panel, *Configuration*) has these settings. The easiest
+place to change them is a **Screensaver** view on the `panel-layout` dashboard (below):
+
+| Setting | What it does | Panel default |
+|---|---|---|
+| **Screensaver** | Photos when idle; off, the screen only dims | On |
+| **Screensaver after** | Minutes without a touch before it starts | 5 |
+| **Seconds per photo** | How long each photo shows | 15 |
+| **Screensaver brightness** | Backlight level while it shows (0–15) | 12 |
+| **Screensaver weather** | The clock's weather and rain note over the photos | On |
+| **Sync photos** | Fetch the photos in Home Assistant's media library (*Panel photos* folder) | |
+
+A change is written to the panel's `kiosk.env` and applies the next time the screensaver starts.
+
+**The Screensaver view.** Add a view to `panel-layout` whose **URL** (path) is `screensaver`, with
+the view type `custom:brilliant-panel-view` like the others, and put a tile card on it for each
+setting above. The panel never shows that view as a tab: it's the screensaver's settings page in
+Home Assistant, drawn with the panel's tiles. A weather card on it sets the screensaver's weather
+(otherwise it shows the Home tab's). Add photos in *Media → Panel photos*, then tap **Sync photos**.
+
+## Goals
+
+Where this fork is going next, in order:
+
+1. **Local voice through the panel.** Say a wake word to the panel, and Home Assistant handles the
+   rest on your network: no cloud, no Alexa. It works end to end today through brilliant-mqtt's
+   voice satellite, but not reliably yet:
+   - **Speech recognition off the panel.** The panel's processor (an NXP i.MX6 DualLite: two
+     Cortex-A9 cores, an early-2010s design) is about 70% busy with voice on, so speech-to-text
+     has to run on a faster machine on the LAN. Whisper there understood every test recording.
+   - **Wake word fixes.** Starting to listen instantly and the echo canceller both misbehave on this
+     hardware. Fix them, make the fixes survive brilliant-mqtt updates, and offer them upstream.
+   - **A "Listening…" cue on the screen,** so you know when to talk.
+2. **Update from the panel.** An **Update** row on the Settings tab that installs this fork's newest
+   release, without a computer.
+3. **A two-panel test for intercom.** A script you run with two panels that measures how long a
+   call takes to connect and how much CPU and memory each panel uses during it. The intercom comes
+   from the original project and is untested here, because my setup is one panel; this needs
+   someone with two.
+
+## The panel look in Home Assistant
+
+**The layout dashboard looks like the panel.** Set each view of `panel-layout` to the panel view,
+and Home Assistant draws its ordinary cards the way the panel does: tiles become the panel's fill
+light tiles and switch toggles, the weather card becomes the panel's header, a button becomes the
+panel's button, and covers, locks, fans, sensors, numbers, selects and thermostats get the panel's
+own tiles. Tiles take the panel's widths (half, third, quarter) at the panel's own width, so rows
+break where they do on the panel. Add a card in HA's editor and you see its panel look at once.
+Cameras and media players stay Home Assistant's own cards; cards the panel can't draw get a note in
+edit mode.
+
+```yaml
+views:
+  - title: Living Room
+    path: living
+    type: custom:brilliant-panel-view
+    theme: Brilliant kiosk
+    cards:
+      - type: weather-forecast
+        entity: weather.forecast_home
+        show_forecast: false
+      - type: tile
+        entity: light.lamp
+        grid_options: { columns: 12 }   # full width on the panel
+```
+
+The view takes a plain list of cards, not HA's sections. In edit mode each card wears Home
+Assistant's own edit overlay: tap it to edit, or use its menu to duplicate, copy, cut or delete.
+**Add card** sits at the end. There is no drag and drop; to reorder, cut a card and paste it, or use
+the raw configuration editor. Edit mode also notes what the panel leaves out (the inside sensor,
+which joins the header, and a heading that repeats the tab name).
+
+**The same cards on any other dashboard:** `custom:brilliant-light-card` and
+`custom:brilliant-header-card` (see the [manual](docs/MANUAL.md)), with the **Brilliant kiosk**
+theme.
+
+<p align="center"><img src="docs/images/ha-cards.jpg" width="60%" alt="An ordinary Home Assistant dashboard with the panel-style header card and five light cards on the Brilliant kiosk theme"></p>
+
+**Getting the files into Home Assistant.** This repo's integration (`custom_components/brilliant_kiosk`,
+2026.12.0b1) loads them on every dashboard. Without it:
+
+1. Copy the files in `custom_components/brilliant_kiosk/frontend/` (with its `fonts/` folder) to
+   `/config/www/brilliant/` in Home Assistant.
+2. *Settings → Dashboards → ⋮ → Resources → Add resource*: URL `/local/brilliant/brilliant-cards.js`,
+   type **JavaScript module**.
+3. Copy `ha/themes/brilliant-kiosk.yaml` to `/config/themes/` (its first lines say how to load it).
+
+## What this fork leaves out
+
+These come from the original project. The code is still in the repo, off by default, but this
+fork doesn't test or support them:
+
+- The original project's own voice assistant, intercom and audio/video capture (`KIOSK_VOICE`,
+  `KIOSK_INTERCOM`, `KIOSK_CAPTURE`). Local voice is a goal here, through brilliant-mqtt instead
+  (see [Goals](#goals)).
+- Several panels from one config, and installing or updating from the Home Assistant
+  integration.
+- Anything that needs Brilliant's cloud: the Brilliant app, Brilliant's firmware updates, and its
+  Ring and Schlage links. With the cloud blocked, the panel stays on the firmware it has.
 
 ## Documentation
 
 | | |
 |---|---|
-| 🏠 [**Home Assistant integration**](docs/home-assistant-integration.md) | The `brilliant_kiosk` integration: monitoring, settings, logs, updates; install, actions, polling, limitations, troubleshooting |
-| 🧩 [Integration architecture](docs/admin-helper-spec.md) | How the integration and the `pybrilliantkiosk` library are built: data flow, trust model, identity, releases |
-| 🔌 [Installer contract](docs/INTEGRATION.md) | `ha-kiosk-setup`, exit codes, status JSON, settings rules, MQTT topics, for tools that install or manage the kiosk |
-| 📝 [**Changelog**](CHANGELOG.md) | Every release, and what is on the nightly channel |
-| 📘 [**Manual**](docs/MANUAL.md) | Installation, configuration reference, editing screens, gestures, maintenance, troubleshooting |
-| 🔧 [Hardware & services](docs/hardware-and-services.md) | Hardware, kernel interfaces, Brilliant's services, and the message-bus API |
-| 📊 [Resources & optimizations](docs/resource-utilization-and-optimizations.md) | Memory and CPU measurements, what is safe to change |
-| 🔍 [Device survey](docs/device-survey.md) | Original OS and hardware survey |
-
-## Repository layout
-
-```
-native/        Native UI (Qt Quick): main.qml, tiles, Music and Security pages, gestures, HA client
-kiosk/         On-panel services: display manager, local bridge, smart dimming, swap, web-mode UI
-systemd/       Units and drop-ins installed on the panel
-scripts/       install / uninstall / logs, plus publishing layouts to Home Assistant
-tools/         Message-bus CLI, touch injector for testing, icon map generator
-custom_components/brilliant_kiosk/  The Home Assistant integration (distributed as MikeI-Code/ha-brilliant-kiosk)
-lib/pybrilliantkiosk/               The Python library the integration uses (on PyPI)
-tests/         Tests for the integration and the on-panel scripts
-config/        Example settings (copy into .private/)
-docs/          Manual, hardware and service notes, screenshots
-```
+| [**What this fork adds, and why**](docs/LOCAL-CHANGES.md) | Every change from the original, in plain words, and how to turn each on |
+| [**Why it's built this way**](docs/DESIGN.md) | The design decisions: a native screen instead of the panel's Chromium 87 browser, the layout in HA, no cloud, brilliant-mqtt, staying mergeable with the original |
+| [**Changelog**](CHANGELOG.md) | This fork's releases, then the original project's |
+| [Manual](docs/MANUAL.md) | The original project's full manual: settings, layouts, gestures, troubleshooting. Its sections on voice, intercom, cameras and the HA installer don't apply here |
+| [Home Assistant integration](docs/home-assistant-integration.md) | The original project's `brilliant_kiosk` integration (monitoring, settings, Sync photos). Optional here: this fork installs without it |
+| [Hardware & services](docs/hardware-and-services.md) | The panel's hardware, Brilliant's services (and which ones the panel needs), the message-bus API |
+| [Gangbox](docs/api/gangbox-uart.md) and [faceplate](docs/api/faceplate-uart.md) protocols | The serial protocols for the wired load, motion sensor, temperature and LED |
+| [Root access over UART](docs/uart-root-access.md) | For a panel where Root SSH Login isn't available |
+| [Resources & optimizations](docs/resource-utilization-and-optimizations.md) | Memory and CPU measurements |
+| [Contributing](CONTRIBUTING.md) | Testing on a real panel, running the tests, pulling in the original project, the checklist before a pull request |
 
 ## Compatibility
 
-Tested on Brilliant Control panels (single-gang, no physical slider) running Brilliant OS
-**v26.10.21.1** (Yocto kirkstone, kernel 5.15) with **Home Assistant 2026.10**. Other Brilliant
-models and firmware versions may differ; see the manual's troubleshooting section.
+Tested on a two-gang Brilliant Control with slider strips, firmware **v26.11.18.1**, with **Home
+Assistant 2026.12** and brilliant-mqtt 0.18.4. The original project was tested on single-gang
+panels running v26.10.21.1.
 
 ## Credits
 
-Created by **Mike Ippolito** ([@MikeI-Code](https://github.com/MikeI-Code)).
-
-Icons: [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers.
-See also [brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt), a separate community
-project that bridges Brilliant panels to Home Assistant over MQTT.
+Built on [brilliant-ha-kiosk](https://github.com/MikeI-Code/brilliant-ha-kiosk) by **Mike
+Ippolito** ([@MikeI-Code](https://github.com/MikeI-Code)). This fork is maintained by
+[@TeeHutchens](https://github.com/TeeHutchens). Mesh switches through
+[brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt). Icons:
+[Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers.
 
 ## License
 
-[Apache License 2.0](LICENSE) © 2026 Mike Ippolito. Releases before v1.3.0 were published under the MIT License (see [`NOTICE`](NOTICE)). Third-party components keep their own licenses (see `NOTICE`).
+[Apache License 2.0](LICENSE) © 2026 Mike Ippolito; this fork's changes are under the same
+license (see [`NOTICE`](NOTICE)). Third-party components keep their own licenses.
 
 *Brilliant is a trademark of its respective owner. This is an independent community project, not
 affiliated with or endorsed by Brilliant or the Home Assistant project. Use at your own risk: it
-changes how a mains-wired device behaves, so keep the stock UI one `uninstall.sh` away.*
-
-[![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/mikeimb)
->
+changes how a mains-wired device behaves, so keep the stock screen one `uninstall.sh` away.*

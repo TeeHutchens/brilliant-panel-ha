@@ -1,0 +1,9 @@
+[Unit]
+Description=Stop Brilliant's unused services (HA Kiosk, run by ha-kiosk-prune.path)
+# Our own deletions re-trigger the path unit once more; never let that trip a start limit, which
+# would stop the path unit watching.
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /etc/ha-kiosk/ha-kiosk-prune.sh
