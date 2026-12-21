@@ -5,6 +5,16 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## [v2026.12.5] — 2026-12-21
+
+### Added
+- **An *Open in the Marketplace* button** in the README, which adds this repository to your Home
+  Assistant in one click.
+- **Marketplace categories** in the integration's manifest (smart home hubs, plugs and switches).
+
+### Changed
+- **CI runs the full HACS validation**, brands check included, as the Marketplace catalog requires.
+
 ## [v2026.12.4] — 2026-12-21
 
 ### Added

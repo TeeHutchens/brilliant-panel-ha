@@ -138,9 +138,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main on 2026-11-09 (newer than the 22.5.0 tag)
         with:
+          # No ignore: the Marketplace catalog only accepts a run with every check on. The brands
+          # check accepts the integration's own brand/icon.png since hacs/integration#5128.
           category: integration
-          # The brand images are the integration's own custom_components/brilliant_kiosk/brand/
-          # folder, which Home Assistant itself serves since 2026.3 (hacs.json). The action's
-          # brands check only looks in the home-assistant/brands repository (its docs do not
-          # mention a local folder), so it would fail a correct setup.
-          ignore: brands

@@ -26,6 +26,10 @@ single two-gang panel controlling 9 Brilliant lights through Home Assistant.
 > **Beta.** Install it from Home Assistant's Marketplace with this repository's link
 > ([Install](#install)); the panel then updates from Home Assistant like any other device.
 
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=TeeHutchens&repository=brilliant-panel-ha&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
 ## Support
 
 This fork is a hobby project. If it saves you a panel, you can buy me a coffee on
@@ -142,7 +146,8 @@ The same steps with screenshots of each: [Install and update, in pictures](docs/
 1. **Turn on SSH on the panel:** in its *Advanced Settings*, enable **Root SSH Login** (a Brilliant
    setting, see the [manual](docs/MANUAL.md#21-turn-on-ssh-on-the-panel)). Note its IP address and
    root password.
-2. **Add the integration:** *Settings → Marketplace → Add from link*, enter
+2. **Add the integration:** press the *Open in the Marketplace* button above, or go to
+   *Settings → Marketplace → Add from link* and enter
    `https://github.com/TeeHutchens/brilliant-panel-ha`, install **Brilliant Kiosk**, and restart
    Home Assistant. If the original *Brilliant Kiosk* is installed, remove it there first.
    *Check:* *Settings → Marketplace → Installed* lists Brilliant Kiosk.

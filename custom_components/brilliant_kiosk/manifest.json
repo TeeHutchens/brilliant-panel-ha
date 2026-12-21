@@ -2,6 +2,7 @@
   "domain": "brilliant_kiosk",
   "name": "Brilliant Kiosk",
   "after_dependencies": ["frontend", "hassio"],
+  "categories": ["hubs_protocols.smart_home_hubs", "plugs_switches"],
   "codeowners": ["@TeeHutchens"],
   "config_flow": true,
   "dependencies": ["http", "mqtt"],
