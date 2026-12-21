@@ -5,7 +5,7 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
-## v2026.12.4 — unreleased
+## [v2026.12.4] — 2026-12-21
 
 ### Added
 - **Legal notes** ([docs/LEGAL.md](docs/LEGAL.md)): what this project distributes and what it
