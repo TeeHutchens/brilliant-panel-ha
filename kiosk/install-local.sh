@@ -22,6 +22,8 @@ DEST=/etc/ha-kiosk
 STATE=/var/lib/ha-kiosk
 UNITS="ha-kiosk.service ha-kiosk-display.service ha-kiosk-bridge.service ha-kiosk-swap.service ha-kiosk-voice.service ha-kiosk-intercom.service ha-kiosk-capture.service ha-kiosk-sliders.service ha-kiosk-prune.path ha-kiosk-prune.service"
 DROPIN=/etc/systemd/system/message_bus.service.d/ha-kiosk-display.conf
+# The nftables table the drop-in's cloud block creates (systemd/message_bus-ha-kiosk.conf).
+CLOUD_TABLE=ha_kiosk_cloud
 TMPFILES=/etc/tmpfiles.d/ha-kiosk.conf
 
 log() { echo "ha-kiosk: $*"; }
@@ -50,6 +52,8 @@ uninstall() {
     systemctl disable --now ha-kiosk.service ha-kiosk-sliders.service ha-kiosk-display.service ha-kiosk-bridge.service ha-kiosk-voice.service ha-kiosk-intercom.service ha-kiosk-capture.service ha-kiosk-prune.path 2>/dev/null || true
     if [ -f "$DROPIN" ]; then
         rm -f "$DROPIN"; systemctl daemon-reload
+        # The block lives in the kernel until reboot: drop it now so the cloud connection returns.
+        nft delete table inet "$CLOUD_TABLE" 2>/dev/null || true
         log "restarting Brilliant services (message_bus) to give the screen back"
         systemctl restart message_bus || true
     fi
