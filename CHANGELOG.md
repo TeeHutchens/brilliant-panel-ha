@@ -5,6 +5,23 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## v2026.12.4 — unreleased
+
+### Added
+- **Legal notes** ([docs/LEGAL.md](docs/LEGAL.md)): what this project distributes and what it
+  doesn't, its interoperability purpose, where Brilliant stands today (Brilliant NextGen, Inc.),
+  what installing means for your panel's warranty, terms and firmware updates, trademarks,
+  third-party licenses, and how rights holders can reach the maintainer.
+
+### Fixed
+- **Uninstalling now gives the panel its cloud connection back at once.** The cloud block stayed
+  in place until the panel restarted.
+- **The Material Design Icons license now ships with the font**, in the repository and in the
+  kiosk bundle, and `NOTICE` gives the font's license correctly (Apache 2.0, not OFL).
+
+### Removed
+- The root-access guide's FAQ about imitating Brilliant's cloud servers.
+
 ## [v2026.12.3] — 2026-12-21
 
 ### Fixed
