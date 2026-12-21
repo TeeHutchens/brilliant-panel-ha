@@ -17,15 +17,16 @@ which this fork includes up to v1.7.3.
 ### Upgrading from v2026.12.5 or earlier
 Home Assistant keeps each integration's panels under its domain, so the panels move by being
 added again. Nothing on the panels is touched.
-1. Update in *Settings → Updates* and restart Home Assistant.
-2. *Settings → Devices & services → Brilliant Kiosk*: delete each panel's entry.
-3. Delete the old folder `/config/custom_components/brilliant_kiosk` (File editor, Studio Code
-   Server or SSH; the Marketplace doesn't remove it) and restart Home Assistant again.
+1. *Settings → Devices & services → Brilliant Kiosk*: delete each panel's entry.
+2. *Settings → Marketplace*: on *Brilliant Panel HA*, ⋮ → **Uninstall** (this removes the old
+   `brilliant_kiosk` folder), then ⋮ → **Install**. The Marketplace refuses a plain update across
+   the rename.
+3. Restart Home Assistant.
 4. Add each panel back: it's discovered under *Brilliant Panel HA*, or use *Add integration →
    Brilliant Panel HA* with its IP address, `root` and its root password.
 5. Give each panel's device its name again (for example *Hallway Panel*): with more than one
-   panel, the Settings tab matches a panel to its dashboard by that name. Automations or scripts calling `brilliant_kiosk.*` actions need the new
-   name.
+   panel, the Settings tab matches a panel to its dashboard by that name. Automations or scripts
+   calling `brilliant_kiosk.*` actions need the new name.
 
 ## [v2026.12.5] — 2026-12-21
 
