@@ -14,5 +14,5 @@
   "mqtt": ["brilliant_kiosk/+/kiosk_state", "brilliant_kiosk/+/discovery"],
   "quality_scale": "platinum",
   "requirements": ["pybrilliantkiosk==0.1.8"],
-  "version": "2026.12.5"
+  "version": "2026.12.6"
 }
