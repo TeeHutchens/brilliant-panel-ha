@@ -77,7 +77,7 @@ jobs:
           cache: pip
           cache-dependency-path: lib/pybrilliantkiosk/pyproject.toml
       # ruff and mypy: the same pins as requirements_test.txt, so both jobs format alike.
-      - run: pip install -e "lib/pybrilliantkiosk[dev]" ruff==0.17.5 mypy==2.4.1
+      - run: pip install -e "lib/pybrilliantkiosk[dev]" ruff==0.17.8 mypy==2.5.0
       - name: Ruff
         run: ruff check lib/pybrilliantkiosk
       - name: Ruff format
@@ -127,7 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # master on 2026-11-09 (the repo has no release for it)
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master on 2026-11-23 (the repo has no release for it)
 
   hacs:
     needs: present

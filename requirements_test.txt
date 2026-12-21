@@ -9,8 +9,8 @@
 # Installed in ONE pip run with the library so the resolver keeps Home Assistant's own pins
 # (cryptography, asyncssh, ...): installing the library afterwards upgrades them and breaks imports.
 pytest-homeassistant-custom-component==0.13.375
-ruff==0.17.7
-mypy==2.4.1
+ruff==0.17.8
+mypy==2.5.0
 # Not a requirement of pytest-homeassistant-custom-component, so pip takes the newest; its
 # Bluetooth fixture patches habluetooth.util.recover_adapter, gone in habluetooth 10. The pin is
 # Home Assistant 2026.10.4's own (homeassistant/package_constraints.txt); raise it with HA.

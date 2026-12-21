@@ -21,3 +21,17 @@ __pycache__/
 *.egg-info/
 .venv-ha*/
 .venv-ha314/
+
+# Removed from the public repo (still in the private branch's history); local copies kept
+/.github/workflows/nightly.yml
+/.github/workflows/publish-lib.yml
+/docs/admin-helper-spec.md
+/docs/api/
+/docs/device-survey.md
+/docs/resource-utilization-and-optimizations.md
+/homeassistant/
+/kiosk/ha-kiosk-mesh.py
+/kiosk/mesh/
+/scripts/build-dist-readme.py
+/tests/test_mesh_*.py
+/tools/mesh_listen.py
