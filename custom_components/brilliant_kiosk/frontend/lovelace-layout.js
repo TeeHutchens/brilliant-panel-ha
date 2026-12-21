@@ -9,6 +9,8 @@
 //                              A view whose path is "screensaver" is no tab: it holds the screensaver's
 //                              settings for Home Assistant, and its weather card picks the screensaver's
 //                              weather (layout.screensaverWeather; otherwise the Home weather is used).
+//                              A view whose path is "settings" is no tab either: it is the dashboard's
+//                              Settings view in Home Assistant (names, icons, photos; web only).
 //   heading card            -> starts a titled section
 //   tile / button / entity  -> a tile; kind comes from the entity's domain
 //   weather-forecast card   -> the clock/weather hero; a temperature sensor in the same section
@@ -31,6 +33,8 @@ function stripMdi(i) { return i ? String(i).replace(/^mdi:/, "") : ""; }
 
 /** The view path that holds the screensaver's settings instead of being a tab. */
 var SCREENSAVER_PATH = "screensaver";
+/** The view path of the dashboard's Settings view (Home Assistant only, never a tab). */
+var SETTINGS_PATH = "settings";
 
 var DEFAULT_SIZE = { light: "half", "switch": "half", scene: "quarter", climate: "half",
                      media: "full", sensor: "third", binary: "half", alloff: "quarter",
@@ -150,6 +154,7 @@ function convert(config, nameOf) {
         }
 
         var vpath = String(view.path || "").toLowerCase();
+        if (vpath === SETTINGS_PATH) return;
         if (vpath === SCREENSAVER_PATH) {
             groups.forEach(function (g) { g.forEach(function (c) { itemsOf(c, []).forEach(function (it) {
                 if (it.type === "hero" && it.entity && !layout.screensaverWeather) layout.screensaverWeather = it.entity;
@@ -193,4 +198,4 @@ function convert(config, nameOf) {
     });
     return layout;
 }
-export { convert, itemsOf, kindFor, SCREENSAVER_PATH };
+export { convert, itemsOf, kindFor, SCREENSAVER_PATH, SETTINGS_PATH };

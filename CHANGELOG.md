@@ -5,6 +5,43 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## v2026.12.1 — unreleased
+
+### Added
+- **One dashboard per panel.** A panel's dashboard is named after its device in Home Assistant
+  (*Hallway Panel* → `hallway-panel`, `LAYOUT_DASHBOARD` in `.private/<panel>.kiosk.env`).
+- **The dashboard's Settings view** (a view whose path is `settings`, never a tab on the panel),
+  bound to its panel: its brilliant-mqtt lights and every mesh switch with their tabs (*Not on a
+  tab*), each opening its HA settings or device page; Microphone, Voice and Camera; the
+  screensaver's settings with **Open folder** and **Sync photos**. It replaces the Screensaver view.
+- **Brilliant switches list** beside the tab in edit mode: every brilliant-mqtt light, its state
+  and tabs, and **+ Add** to put it on the tab being edited.
+- **The panel's Settings tab** gets the screensaver: on/off, Starts after, Seconds per photo,
+  Brightness, Weather and **Sync photos now**. Changes are saved on the panel; HA's entities follow.
+- **Privacy** sensor on the panel's device in Home Assistant: microphone and camera locks.
+- **Per-panel photos:** a subfolder named like the panel inside the photo folder is that panel's.
+- **Install and update from Home Assistant.** Add this repository in *Settings → Marketplace → Add
+  from link*; the integration installs the kiosk on a panel and offers its updates. One release
+  workflow tags the integration and the kiosk together and pins the bundle the integration may
+  install (`docs/RELEASING.md`).
+
+### Changed
+- **`ALLOW_MIC=0` also keeps brilliant-mqtt's voice satellite off:** the panel stops it and turns
+  its Home Assistant switch back off. The Voice row shows the lock.
+- **The integration downloads kiosk releases from this repository**, not the original project's,
+  and carries none of its pins. Versions are plain `X.Y.Z`; there are no `b1` betas any more.
+- **Shared photos are the ones directly in `HA_PHOTO_FOLDER`.** Its subfolders are per-panel now;
+  photos kept in other subfolders of it are no longer shown. With `HA_PHOTO_FOLDER` empty, that's
+  the photos at the top of My media.
+- The screensaver reads Seconds per photo and Weather from the panel's own saved settings too.
+
+### Removed
+- The on-panel switch pairing experiment (`kiosk/mesh/`, `ha-kiosk-mesh.py`, `mesh_listen.py`):
+  never installed on a panel; brilliant-mqtt handles Brilliant's mesh.
+- Notes and tooling this repository doesn't use: the UART protocol notes, the original project's
+  device survey, resource measurements and admin-helper spec, its nightly, PyPI and
+  distribution-README workflows, and an unused Home Assistant theme.
+
 ## [v2026.12.0b1](https://github.com/TeeHutchens/brilliant-panel-ha/releases/tag/v2026.12.0b1) — 2026-12-20 — first public beta of the fork
 
 Based on the original project's v1.7.3.

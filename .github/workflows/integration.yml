@@ -39,10 +39,13 @@ on:
   schedule:
     - cron: "17 5 * * 1"        # weekly: new Home Assistant releases can break the integration
   workflow_dispatch:
+  workflow_call:                # release.yml runs every check here before it releases
 permissions:
   contents: read
 concurrency:
-  group: integration-${{ github.ref }}
+  # github.workflow is the caller's name when release.yml calls this, so a release's checks
+  # never cancel (or get cancelled by) a push's checks on the same branch.
+  group: integration-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   present:

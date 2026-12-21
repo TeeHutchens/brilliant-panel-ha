@@ -20,8 +20,7 @@ which give the implemented behaviour in full (revised 2026-11-09 against `kiosk/
 `kiosk/ha-kiosk-mqtt.py`, `kiosk/ha-kiosk-bridge.py`, `kiosk/install-local.sh`, `systemd/*` and
 `scripts/build-bundle.sh`). Hand-operated installation, the `install-local.sh` options and the
 settings reference are in [MANUAL.md](MANUAL.md). The Home Assistant side is described in
-[home-assistant-integration.md](home-assistant-integration.md) and
-[admin-helper-spec.md](admin-helper-spec.md).
+[home-assistant-integration.md](home-assistant-integration.md).
 
 ---
 

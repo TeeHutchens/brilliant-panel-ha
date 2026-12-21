@@ -241,6 +241,15 @@
           "unmanaged": "Installed manually"
         }
       },
+      "privacy": {
+        "name": "Privacy",
+        "state": {
+          "open": "Microphone and camera allowed",
+          "mic_locked": "Microphone locked",
+          "camera_locked": "Camera locked",
+          "mic_and_camera_locked": "Microphone and camera locked"
+        }
+      },
       "load": {
         "name": "Load"
       },

@@ -12,11 +12,12 @@ Rectangle {
     property string status: ""
     property bool active: false          // amber icon, like an "on" tile
     property bool controlBelow: false
+    property int statusLines: 2
     default property alias control: slot.data
     signal tapped()
 
     width: parent ? parent.width : 0
-    height: 76 * Theme.u + Theme.grow(18) + (controlBelow ? slot.height + 14 * Theme.u : 0)
+    height: Math.max(76 * Theme.u + Theme.grow(18), textCol.height + 36 * Theme.u) + (controlBelow ? slot.height + 14 * Theme.u : 0)
     radius: Theme.radius
     color: area.pressed && row.enabled ? Theme.cardPressed : Theme.card
     border.color: Theme.border; border.width: 1
@@ -34,13 +35,15 @@ Rectangle {
         y: row.controlBelow ? 18 * Theme.u : (row.height - height) / 2
         spacing: 2 * Theme.u
         Label { width: parent.width; text: row.title; size: 18; font.weight: Font.DemiBold }
-        Label { width: parent.width; text: row.status; size: 14; color: Theme.textDim; visible: text !== "" }
+        Label { width: parent.width; text: row.status; size: 14; color: Theme.textDim; visible: text !== ""
+                wrapMode: Text.WordWrap; maximumLineCount: row.statusLines }
     }
     MouseArea { id: area; anchors.fill: parent; enabled: row.enabled; onClicked: row.tapped() }
     Item {                                    // the control, above the tap area
         id: slot
         x: row.controlBelow ? textCol.x : row.width - width - 18 * Theme.u
         y: row.controlBelow ? textCol.y + textCol.height + 12 * Theme.u : (row.height - height) / 2
-        width: childrenRect.width; height: childrenRect.height
+        // A hidden control (a locked row's toggle) takes no room from the text.
+        width: visibleChildren.length ? childrenRect.width : 0; height: childrenRect.height
     }
 }

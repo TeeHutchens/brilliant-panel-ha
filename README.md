@@ -23,8 +23,8 @@ your LAN, the panel works, internet or not.
 It's built for one job: **one panel as the hub for your lights.** The setup it's tested on is a
 single two-gang panel controlling 9 Brilliant lights through Home Assistant.
 
-> **Beta.** Install it from the command line (below): the Home Assistant Marketplace install
-> still gets the original project, not this fork.
+> **Beta.** Install it from Home Assistant's Marketplace with this repository's link
+> ([Install](#install)); the panel then updates from Home Assistant like any other device.
 
 ## Support
 
@@ -85,7 +85,7 @@ versions), so we all know what works on which hardware and what doesn't. See
 
 <p align="center">
   <img src="docs/images/panel-home.jpg" width="40%" alt="The panel's Living Room tab">
-  <img src="docs/images/ha-panel-layout.jpg" width="48%" alt="The same Living Room in Home Assistant's Panel Layout dashboard, drawn the way the panel draws it">
+  <img src="docs/images/ha-panel-layout.jpg" width="48%" alt="The same Living Room on the panel's dashboard in Home Assistant, drawn the way the panel draws it">
 </p>
 <p align="center"><sub>Left: the panel. Right: the dashboard in Home Assistant that it is laid out from, with the panel view.</sub></p>
 
@@ -123,73 +123,157 @@ work; tiles for other lights wait for Home Assistant to come back.
 
 ## Install
 
-**You need:** a Brilliant Control on your Wi-Fi; Home Assistant on the same network with
-[brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt) set up for your switches; and a
-computer with `bash`, `ssh` and GNU `tar` (macOS: `brew install gnu-tar`).
+**You need:** a Brilliant Control on your Wi-Fi, and Home Assistant 2026.10.4 or newer on the same
+network with [brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt) set up for your
+switches.
+
+### From Home Assistant (no computer)
+
+1. **Turn on SSH on the panel:** in its *Advanced Settings*, enable **Root SSH Login** (a Brilliant
+   setting, see the [manual](docs/MANUAL.md#21-turn-on-ssh-on-the-panel)). Note its IP address and
+   root password.
+2. **Add the integration:** *Settings → Marketplace → Add from link*, enter
+   `https://github.com/TeeHutchens/brilliant-panel-ha`, install **Brilliant Kiosk**, and restart
+   Home Assistant. If the original *Brilliant Kiosk* is installed, remove it there first.
+   *Check:* *Settings → Marketplace → Installed* lists Brilliant Kiosk.
+3. **Add the panel:** *Settings → Devices & services → Add integration → Brilliant Kiosk*, with the
+   panel's IP address, `root` and its root password. Confirm the panel's key when asked. The panel
+   has no kiosk yet, so you're offered to install it: give it your Home Assistant's LAN address and
+   a long-lived access token (your profile → *Security*). It installs the newest release.
+   *Check:* the panel restarts into the new screen within a minute.
+4. **Name it and give it a dashboard:** steps 7 to 9 of [From a computer](#from-a-computer)
+   (they all happen in Home Assistant), then point the panel at its dashboard: *Developer tools →
+   Actions → Brilliant Kiosk: Set settings*, choose the panel, and under *values* enter
+   `LAYOUT_DASHBOARD: hallway-panel`.
+   *Check:* the panel redraws with your tabs.
+
+**Updating:** the Marketplace offers new versions of the integration under *Settings → Updates*;
+after that, the panel's **Kiosk** update entity offers the matching kiosk. Install both.
+
+### From a computer
+
+For trying unreleased changes, or settings Home Assistant can't set. You need a computer with
+`bash`, `ssh` and GNU `tar` (macOS: `brew install gnu-tar`).
 
 1. **Turn on SSH on the panel.** In the panel's *Advanced Settings*, enable **Root SSH Login**
    (a Brilliant setting, not a hack; see the [manual](docs/MANUAL.md#21-turn-on-ssh-on-the-panel)).
    Note the panel's IP address and the root password it shows.
+   *Check:* `ssh root@<panel IP>` logs in with that password.
 2. **Get the code and make your private config:**
    ```bash
    git clone https://github.com/TeeHutchens/brilliant-panel-ha.git
    cd brilliant-panel-ha
-   git checkout v2026.12.0b1
+   git checkout "$(git describe --tags --abbrev=0)"   # the newest release
    mkdir -p .private
-   cp config/kiosk.env.example .private/kiosk.env    # settings
-   cp config/panel.env.example .private/panel1.env   # panel IP + root password
+   cp config/kiosk.env.example .private/kiosk.env    # settings for every panel
+   cp config/panel.env.example .private/panel1.env   # this panel's IP + root password
    ```
-   In `.private/kiosk.env`, set `HA_URL` to your Home Assistant's LAN address. For a lights hub,
-   also set `BRILLIANT_PRUNE=1`. Voice, intercom and capture are off by default; leave them off.
+   In `.private/kiosk.env`, set `HA_URL` to your Home Assistant's LAN address and
+   `HA_PHOTO_FOLDER="Panel photos"`. For a lights hub, also set `BRILLIANT_PRUNE=1`. Voice,
+   intercom and capture are off by default; leave them off. To lock the microphone or camera for
+   good, add `ALLOW_MIC=0` / `ALLOW_CAMERA=0` ([Privacy](#privacy-locks)).
+   *Check:* `ls .private` lists `kiosk.env` and `panel1.env`.
 3. **Make a Home Assistant token:** your profile → *Security* → *Long-lived access tokens*. Save it
    as `.private/token`.
-4. **Install:** `scripts/install.sh panel1`. The panel restarts into the new screen in about
-   30 seconds. If it doesn't come up and connect within a minute, it goes back to the previous
-   version on its own.
-5. **Lay out the screens:** in Home Assistant, *Settings → Dashboards → Add dashboard → New
-   dashboard from scratch*, URL **`panel-layout`**. Each view becomes a tab; add your lights
-   ([Changing the screens](#changing-the-screens)). To see each view in HA the way the panel draws
-   it, set its type to `custom:brilliant-panel-view` ([below](#the-panel-look-in-home-assistant)).
-   The panel draws tile, button, entities, glance, grid, stack, conditional, heading, weather and
-   thermostat cards, and the panel-style cards. It skips cards it can't draw (markdown, area, map)
-   and names them in its log (`scripts/logs.sh panel1`).
-6. **Optional: the integration,** for the panel-style cards in Home Assistant and the
-   [screensaver settings](#screensaver-from-home-assistant). Copy `custom_components/brilliant_kiosk`
-   into Home Assistant's `/config/custom_components/`, restart Home Assistant, then *Settings →
-   Devices & services → Add integration → **Brilliant Kiosk***, with the panel's IP address, `root`
-   and its root password. The kiosk is already installed, so it just connects. Don't add it from
-   the Home Assistant Marketplace: that installs the original project.
+   *Check:* the file holds one long line and nothing else.
+4. **Choose the panel's name and point it at its dashboard.** Pick the name you'll call the panel,
+   in two or more words: **Hallway Panel**. Its dashboard's URL is that name in lower case with
+   `-` for spaces ([One dashboard per panel](#one-dashboard-per-panel)). Make
+   `.private/panel1.kiosk.env` (settings in it apply to this panel only) with the line:
+   ```
+   LAYOUT_DASHBOARD=hallway-panel
+   ```
+5. **Install the kiosk:** `scripts/install.sh panel1`. The panel restarts into the new screen in
+   about 30 seconds. If it doesn't come up and connect within a minute, it goes back to the
+   previous version on its own. Until its dashboard exists it shows the example screens.
+   *Check:* the script ends with `UI up, Home Assistant connected`, and the panel's last tab is
+   **Settings**.
+6. **Install the integration:** copy `custom_components/brilliant_kiosk` into Home Assistant's
+   `/config/custom_components/`, restart Home Assistant, then *Settings → Devices & services → Add
+   integration → **Brilliant Kiosk***, with the panel's IP address, `root` and its root password.
+   The kiosk is already installed, so it just connects. Don't add it from the Home Assistant
+   Marketplace: that installs the original project.
+   *Check:* *Settings → Devices* lists the panel's device (e.g. *Living Room Brilliant kiosk*).
+7. **Name the device:** open it, tap the pencil, and give it the panel's name: **Hallway Panel**.
+   *Check:* the device page's title reads *Hallway Panel*.
+8. **Make the panel's dashboard:** *Settings → Dashboards → Add dashboard → New dashboard from
+   scratch*, title **Hallway Panel**, URL **`hallway-panel`**. Each view becomes a tab; add your
+   lights ([Changing the screens](#changing-the-screens)). Set each view's type to
+   `custom:brilliant-panel-view` to see it the way the panel draws it
+   ([below](#the-panel-look-in-home-assistant)), and add one more view, URL `settings`, of the same
+   type and with no cards: the panel's [Settings view](#two-settings-screens).
+   *Check:* the panel redraws with your tabs within a second of **Save** (`scripts/logs.sh panel1`
+   says `layout dashboard: hallway-panel`), and the Settings view's title reads *Hallway Panel
+   settings*.
+9. **Add photos:** in Home Assistant, *Media → My media*, make the folder **Panel photos**, open it,
+   *Manage → Add media*, and pick some photos ([Changing the screensaver](#changing-the-screensaver)).
+   *Check:* on the panel, *Settings → Photos → Sync photos now*; a few seconds later the row
+   counts your photos.
 
-Everything in `.private/` stays on your computer and is never committed.
+The panel draws tile, button, entities, glance, grid, stack, conditional, heading, weather and
+thermostat cards, and the panel-style cards. It skips cards it can't draw (markdown, area, map) and
+names them in its log (`scripts/logs.sh panel1`). Everything in `.private/` stays on your computer
+and is never committed.
 
 ## Updating
 
-- **The layout:** edit the `panel-layout` dashboard in Home Assistant. The panel picks up the
-  change within a second of **Save**; nothing to install.
-- **The software:** `git pull`, check out the newest tag, and run `scripts/install.sh panel1`
-  again. Your settings in `.private/` are kept.
+- **The layout:** edit the panel's dashboard in Home Assistant. The panel picks up the change
+  within a second of **Save**; nothing to install.
+- **The software:** installed from Home Assistant: *Settings → Updates*, the integration first,
+  then the panel's *Kiosk* update. Installed from a computer: `git pull`, check out the newest tag,
+  and run `scripts/install.sh panel1` again (your settings in `.private/` are kept); the
+  integration still updates from the Marketplace.
+- **Releasing a new version:** [docs/RELEASING.md](docs/RELEASING.md).
 - **Coming next:** an **Update** row on the panel's Settings tab (see [Goals](#goals)).
 
 To go back to Brilliant's stock screen: `scripts/uninstall.sh panel1`.
 
+## One dashboard per panel
+
+Every panel has its own dashboard, named after the panel's device in Home Assistant: the device
+**Hallway Panel** has the dashboard **Hallway Panel** at `hallway-panel`. That one name ties the
+panel's pieces together:
+
+| | Named | Set in |
+|---|---|---|
+| The panel's device | Hallway Panel | Home Assistant, the device's pencil |
+| Its dashboard | Hallway Panel, URL `hallway-panel` | *Settings → Dashboards* |
+| What the panel reads | `LAYOUT_DASHBOARD=hallway-panel` | `.private/panel1.kiosk.env` |
+| Its own photos (optional) | *Panel photos › Hallway Panel* | *Media → My media* |
+
+**A second panel:** install it as in [Install](#install) with its own files
+(`.private/panel2.env`, `.private/panel2.kiosk.env` with `LAYOUT_DASHBOARD=kitchen-panel`), name
+its device **Kitchen Panel** and make the dashboard `kitchen-panel`. Each dashboard's Settings view
+shows its own panel's lights and settings. *Two panels are tested with stand-ins only, not on two
+real panels yet.*
+
+**Renaming a panel:** Home Assistant can't change a dashboard's URL, so rename the device, make a
+new dashboard at the new URL (*⋮ → Raw configuration editor* on the old one, copy everything,
+paste it into the new one), set `LAYOUT_DASHBOARD` to it in `.private/<panel>.kiosk.env`, run
+`scripts/install.sh <panel>`, check the panel, then delete the old dashboard. Rename the panel's
+photo folder too.
+
 ## Changing the screens
 
-Everything happens on the `panel-layout` dashboard in Home Assistant: open it, click the pencil,
-and the panel redraws within a second of each **Save**.
+Everything happens on the panel's dashboard in Home Assistant: open it, click the pencil, and the
+panel redraws within a second of each **Save**.
 
 | To | In Home Assistant |
 |---|---|
-| **Add a device** | **Add card** → *By entity* → pick it → the **Tile** suggestion → **Save**. It must be in HA already (brilliant-mqtt, or any other integration). |
+| **Add a Brilliant light** | In edit mode, the **Brilliant switches** list beside the tab shows every brilliant-mqtt light, whether it's on, and the tabs it's on (*Not on a tab* in amber). **+ Add** puts it on the tab you're editing; a light can be on several tabs. |
+| **Add any other device** | **Add card** → *By entity* → pick it → the **Tile** suggestion → **Save**. It must be in HA already. |
 | **Edit one** | Tap its card. Name, icon and width (*Layout* → columns: 12 full, 6 half, 4 third, 3 quarter) are what the panel uses. |
 | **Remove one** | The card's **⋮** menu → **Delete**. The same menu duplicates, copies and cuts. |
 | **Reorder** | Cut a card and paste it where it goes, or use the raw configuration editor. |
 | **Add a tab** | The **+** after the views: a title, and an icon (the panel's bottom bar shows it). Then the view's **⋮** → *Edit in YAML* and set `type: custom:brilliant-panel-view` so HA draws it the panel's way; Home Assistant's own view types are all its editor offers. The panel draws a tab either way. |
 | **Remove a tab** | Delete its view. |
 
+<p align="center"><img src="docs/images/ha-brilliant-switches.jpg" width="80%" alt="Edit mode: the Brilliant switches list beside the Living Room tab, with + Add for the lights not on it"></p>
+
 The bottom bar is the dashboard's views, in order, then **Settings**, which is built into the
 panel: always last, and working with Home Assistant down. Tabs share the bar's width. A view whose
-path is `music` becomes the panel's music tab, and one whose path is `screensaver` is no tab at all
-([Screensaver from Home Assistant](#screensaver-from-home-assistant)).
+path is `music` becomes the panel's music tab, and one whose path is `settings` is no tab at all
+([Two Settings screens](#two-settings-screens)).
 
 **What each device becomes on the panel** (and in HA's panel view): a light is a fill tile (tap to
 switch, drag to dim); a switch a toggle; a scene, script or button a button; a cover or valve has
@@ -198,28 +282,60 @@ humidifier toggles and has a speed bar; a sensor or binary sensor shows its read
 bar or − / +; a select its options; a thermostat its reading and − / +. Cameras and media players
 are drawn by the panel, and stay Home Assistant's own cards in HA.
 
-## Screensaver from Home Assistant
+## Two Settings screens
 
-With this repo's integration ([Install](#install), step 6), the panel's device page in
-Home Assistant (*Settings → Devices*, the panel, *Configuration*) has these settings. The easiest
-place to change them is a **Screensaver** view on the `panel-layout` dashboard (below):
+What you change standing at the wall is on the panel; what you type is in Home Assistant.
 
-| Setting | What it does | Panel default |
-|---|---|---|
-| **Screensaver** | Photos when idle; off, the screen only dims | On |
-| **Screensaver after** | Minutes without a touch before it starts | 5 |
-| **Seconds per photo** | How long each photo shows | 15 |
-| **Screensaver brightness** | Backlight level while it shows (0–15) | 12 |
-| **Screensaver weather** | The clock's weather and rain note over the photos | On |
-| **Sync photos** | Fetch the photos in Home Assistant's media library (*Panel photos* folder) | |
+**On the panel: its Settings tab** (always the last tab). Voice assistant, Camera and Motion wake;
+then the screensaver: on/off, *Starts after* (1–60 min), *Seconds per photo* (5–600), *Brightness*
+(0–15), *Weather*, and **Sync photos now**. It works with Home Assistant down. Changes are saved on
+the panel (`/var/lib/ha-kiosk/overrides.env`) and Home Assistant's matching entities follow.
+Photos can't be added at the panel; the Photos row says where to add them.
 
-A change is written to the panel's `kiosk.env` and applies the next time the screensaver starts.
+<p align="center">
+  <img src="docs/images/panel-settings.jpg" width="30%" alt="The panel's Settings tab: Voice and Camera locked in kiosk.env, Motion wake, Screensaver">
+  <img src="docs/images/panel-settings-screensaver.jpg" width="30%" alt="Further down: Seconds per photo, Brightness, Weather, and Photos with Sync photos now">
+</p>
 
-**The Screensaver view.** Add a view to `panel-layout` whose **URL** (path) is `screensaver`, with
-the view type `custom:brilliant-panel-view` like the others, and put a tile card on it for each
-setting above. The panel never shows that view as a tab: it's the screensaver's settings page in
-Home Assistant, drawn with the panel's tiles. A weather card on it sets the screensaver's weather
-(otherwise it shows the Home tab's). Add photos in *Media → Panel photos*, then tap **Sync photos**.
+**In Home Assistant: the dashboard's Settings view** (the view whose URL is `settings`; never a tab
+on the panel). It belongs to the dashboard's panel:
+
+- **Lights:** the panel's own wired lights, then every mesh switch, each with its state and tabs
+  (*Not on a tab* in amber). Tap a light for its settings (name, icon, area); **Device** opens its
+  brilliant-mqtt device page.
+- **Privacy:** Microphone (locked or allowed), Voice assistant, Camera.
+- **Screensaver:** the panel's rows, plus **Open folder** (Home Assistant's media browser at the
+  panel's photos) and **Sync photos**.
+
+<p align="center"><img src="docs/images/ha-settings-view.jpg" width="80%" alt="The Hallway Panel's Settings view in Home Assistant: its wired lights and mesh switches"></p>
+
+The panel's device page (*Settings → Devices*, the panel, *Configuration*) has the same screensaver
+settings: Screensaver, Screensaver after, Seconds per photo, Screensaver brightness, Screensaver
+weather and Sync photos.
+
+### Privacy locks
+
+`ALLOW_MIC=0` in `.private/kiosk.env` (or a panel's own `.private/<panel>.kiosk.env`) locks the
+microphone off: this project's voice, intercom and capture won't start, and brilliant-mqtt's voice
+satellite is kept off too (the panel stops it, and turns its **Voice satellite** switch in Home
+Assistant back off within 30 seconds if anything turns it on). `ALLOW_CAMERA=0` locks the camera
+the same way. A lock can only be undone by editing that file and installing again: the panel and
+Home Assistant show it as locked.
+
+## Changing the screensaver
+
+The screensaver shows the photos in Home Assistant's *Media → My media → **Panel photos*** folder
+(`HA_PHOTO_FOLDER`). Several photos take turns, *Seconds per photo* each; one photo just stays up.
+
+1. *Media → My media → Panel photos* (or the Settings view's **Open folder**).
+2. **Manage → Add media**, and pick photos from your phone or computer. **Manage** also deletes.
+3. The panel copies them within 30 minutes (`PHOTO_SYNC_MINS`), or at once with **Sync photos
+   now** on the panel or **Sync photos** in Home Assistant. Deleted photos leave the panel too.
+
+**Photos for one panel only:** inside *Panel photos*, make a folder named like the panel
+(**Hallway Panel**) and put its photos there; folders inside it count too. A panel with its own
+folder shows only that folder. A panel without one, or whose folder is empty, shows the photos
+directly in *Panel photos*, never another panel's folder. In a one-panel home, nothing to do.
 
 ## Goals
 
@@ -243,7 +359,7 @@ Where this fork is going next, in order:
 
 ## The panel look in Home Assistant
 
-**The layout dashboard looks like the panel.** Set each view of `panel-layout` to the panel view,
+**The layout dashboard looks like the panel.** Set each view of the panel's dashboard to the panel view,
 and Home Assistant draws its ordinary cards the way the panel does: tiles become the panel's fill
 light tiles and switch toggles, the weather card becomes the panel's header, a button becomes the
 panel's button, and covers, locks, fans, sensors, numbers, selects and thermostats get the panel's
@@ -309,11 +425,10 @@ fork doesn't test or support them:
 | [**Why it's built this way**](docs/DESIGN.md) | The design decisions: a native screen instead of the panel's Chromium 87 browser, the layout in HA, no cloud, brilliant-mqtt, staying mergeable with the original |
 | [**Changelog**](CHANGELOG.md) | This fork's releases, then the original project's |
 | [Manual](docs/MANUAL.md) | The original project's full manual: settings, layouts, gestures, troubleshooting. Its sections on voice, intercom, cameras and the HA installer don't apply here |
-| [Home Assistant integration](docs/home-assistant-integration.md) | The original project's `brilliant_kiosk` integration (monitoring, settings, Sync photos). Optional here: this fork installs without it |
+| [Home Assistant integration](docs/home-assistant-integration.md) | The `brilliant_kiosk` integration: installing the kiosk from Home Assistant, its updates, settings, Sync photos |
+| [Releasing](docs/RELEASING.md) | Cutting a release: one tag for the integration and the kiosk it installs |
 | [Hardware & services](docs/hardware-and-services.md) | The panel's hardware, Brilliant's services (and which ones the panel needs), the message-bus API |
-| [Gangbox](docs/api/gangbox-uart.md) and [faceplate](docs/api/faceplate-uart.md) protocols | The serial protocols for the wired load, motion sensor, temperature and LED |
 | [Root access over UART](docs/uart-root-access.md) | For a panel where Root SSH Login isn't available |
-| [Resources & optimizations](docs/resource-utilization-and-optimizations.md) | Memory and CPU measurements |
 | [Contributing](CONTRIBUTING.md) | Testing on a real panel, running the tests, pulling in the original project, the checklist before a pull request |
 
 ## Compatibility

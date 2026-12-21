@@ -3,29 +3,25 @@
 Installing a kiosk bundle runs code as root on a panel, so the bundle must be verified against
 something that does not move with the GitHub release page. GitHub's ``.sha256`` asset is no such
 thing: whoever can replace the bundle can replace that file too. Each stable release is
-therefore listed here with the SHA-256 and size of its bundle, shipped inside this integration
-and reviewed with it.
+therefore listed here with the SHA-256 and size of its bundle, shipped inside this integration.
 
-**What the pin is, and is not.** It is trust on first use: the values below are a snapshot taken
-from GitHub (the release assets of github.com/MikeI-Code/brilliant-ha-kiosk) on 2026-11-09 and
-checked three ways (the API's asset ``digest`` and ``size``, the ``.sha256`` asset, and a local
-``sha256sum`` / ``wc -c`` of the downloaded bundle; all three agree). It is not independent of
-GitHub at the moment of the snapshot: a release already tampered with then would have been
-pinned. What it does give is that a release replaced on GitHub *afterwards* no longer changes
-what this integration accepts, and that a change has to go through a reviewed update of the
-integration.
+**Where the pins come from.** This repository releases the integration and the kiosk bundle
+together, under one tag (``.github/workflows/release.yml``, see ``docs/RELEASING.md``). The
+release job builds the bundle, adds its line below with ``scripts/release.py pin``, commits that,
+tags the commit and uploads the very bundle it pinned. A bundle does not contain this file, so
+pinning it does not change it. It is trust on first use, as before: it does not protect a release
+that was tampered with while it was made. What it gives is that a release replaced on GitHub
+*afterwards* no longer changes what this integration accepts.
 
 * **Stable channel:** a release is installed only if its tag is in :data:`PINNED_RELEASES` and the
   download matches. A release the table does not know is refused (``release_not_pinned``): it is
   offered by the update entity, but installing it needs a newer version of this integration.
-* **Nightly channel:** nightlies are built every night and cannot be pinned in advance. They are
-  installed only when the user opted into the nightly channel, and verified against the
-  release's ``.sha256`` asset. That proves the download is intact, NOT who published it, so it is
-  weaker than a pin. Never use the nightly channel on a panel you cannot afford to break.
+* **Nightly channel:** nightlies cannot be pinned in advance. They are installed only when the
+  user opted into the nightly channel, and verified against the release's ``.sha256`` asset. That
+  proves the download is intact, NOT who published it, so it is weaker than a pin.
 
-To add a release: download ``brilliant-ha-kiosk-<tag>.tar.gz``, compute ``sha256sum`` and the size
-yourself, cross-check them with the ``.sha256`` asset and the GitHub API's asset ``digest``, then
-add a line below.
+The original project's pins (v1.4.0 to v1.7.3, github.com/MikeI-Code/brilliant-ha-kiosk) are not
+carried over: this integration downloads from :data:`~.const.GITHUB_REPO`, which has no such tags.
 """
 
 from __future__ import annotations
@@ -42,42 +38,6 @@ class PinnedRelease:
     size: int
 
 
-#: Stable releases by tag. v1.4.0: a trust-on-first-use snapshot taken from GitHub on 2026-11-09:
-#: sha256 and size from the release assets (API ``digest`` and ``size``), the ``.sha256`` asset and
-#: a local ``sha256sum``/``wc -c`` of the downloaded bundle; all three agree.
-#: v1.5.0 (2026-11-10): the ``.sha256`` asset and a ``sha256sum``/``wc -c`` of the downloaded
-#: bundle agree, and an independent Linux build of the tag has byte-identical contents (74 files;
-#: the archive itself differs only in file modes, which the build does not pin).
-#: v1.6.0 (2026-11-22): the asset digest, the ``.sha256`` asset, the ``.release.json`` and a
-#: ``sha256sum``/``wc -c`` of the downloaded bundle agree, and an independent Linux build of the tag
-#: has identical contents (78 files).
-PINNED_RELEASES: Mapping[str, PinnedRelease] = {
-    "v1.4.0": PinnedRelease(
-        sha256="6ea396194a70a5e130325fb21c1c9c24f310a95043c32bf704aa8fd9d8b85cf1",
-        size=774344,
-    ),
-    "v1.5.0": PinnedRelease(
-        sha256="468fcfd6dda0dadac870a5ab06e20a21045d6606dc010752266be67e07252856",
-        size=823449,
-    ),
-    "v1.6.0": PinnedRelease(
-        sha256="f856f080de782665477e8b2d30169a841e4b7d879428985f9525285e6e87f3b5",
-        size=834110,
-    ),
-    "v1.7.0": PinnedRelease(
-        sha256="c79a78744a6b1381b9f5d95025dc0563a9ff055fc684b401e0f38b499ab413f0",
-        size=836998,
-    ),
-    "v1.7.1": PinnedRelease(
-        sha256="77020d41c16156047ba6a4b82ce9585439d6b9ab3dd6e270c667bdcec9351efb",
-        size=837810,
-    ),
-    "v1.7.2": PinnedRelease(
-        sha256="b5798c46ac7892264b6e440293212aa01b4a3df749d9b59c305a2b278fe11f4a",
-        size=838732,
-    ),
-    "v1.7.3": PinnedRelease(
-        sha256="53a6e00dca651283b3f7e34935ea3791b905cc141a9edd6132b59c4c7bde3022",
-        size=839051,
-    ),
-}
+#: Stable releases by tag, oldest first. Appended by ``scripts/release.py pin``; never edited by
+#: hand, and never changed once released (a released bundle is never rebuilt).
+PINNED_RELEASES: Mapping[str, PinnedRelease] = {}

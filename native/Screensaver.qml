@@ -50,10 +50,16 @@ Rectangle {
         return a;
     }
     function load() {
-        var env = Ha.readFile("/etc/ha-kiosk/kiosk.env");
+        // overrides.env (the panel's Settings tab, HA's MQTT switches) wins over kiosk.env.
         // Quoted or not: Home Assistant's integration writes KEY="value".
-        var m = /^PHOTO_SECS=["']?(\d+)/m.exec(env); if (m) photoSecs = Math.max(5, parseInt(m[1]));
-        showWeather = !/^SCREENSAVER_WEATHER=["']?(0|off|false|no)\b/mi.test(env);
+        var files = [Ha.readFile("/var/lib/ha-kiosk/overrides.env"), Ha.readFile("/etc/ha-kiosk/kiosk.env")];
+        function setting(key) {
+            var re = new RegExp("^" + key + "=[\"']?([^\"'\\n]*)", "m");
+            for (var i = 0; i < files.length; i++) { var m = re.exec(files[i]); if (m) return m[1].trim(); }
+            return "";
+        }
+        var secs = parseInt(setting("PHOTO_SECS")); if (!isNaN(secs)) photoSecs = Math.max(5, secs);
+        showWeather = !/^(0|off|false|no)$/i.test(setting("SCREENSAVER_WEATHER"));
         var list = Ha.readFile("/run/ha-kiosk-display/photos.txt").split("\n")
                      .map(function (s) { return s.trim(); }).filter(function (s) { return s !== ""; });
         photos = shuffle(list); pos = 0;

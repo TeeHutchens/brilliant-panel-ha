@@ -45,6 +45,29 @@ async def test_sensors(hass: HomeAssistant, panel: MagicMock, releases: MagicMoc
     assert float(_state(hass, "sensor", "load")) == 0.5
 
 
+@pytest.mark.parametrize(
+    ("settings", "state"),
+    [
+        ({}, "open"),
+        ({"ALLOW_MIC": "0"}, "mic_locked"),
+        ({"ALLOW_CAMERA": "off"}, "camera_locked"),
+        ({"ALLOW_MIC": "no", "ALLOW_CAMERA": "0"}, "mic_and_camera_locked"),
+        ({"ALLOW_MIC": "1", "ALLOW_CAMERA": "1"}, "open"),
+    ],
+)
+async def test_privacy_sensor(
+    hass: HomeAssistant,
+    panel: MagicMock,
+    releases: MagicMock,
+    settings: dict[str, str],
+    state: str,
+) -> None:
+    """The mic / camera locks (kiosk.env, or the panel's Settings tab for the camera)."""
+    panel.get_settings.return_value = {**panel.get_settings.return_value, **settings}
+    await setup_entry(hass, make_entry())
+    assert _state(hass, "sensor", "privacy") == state
+
+
 async def test_setup_state_unknown_value(
     hass: HomeAssistant, panel: MagicMock, releases: MagicMock
 ) -> None:

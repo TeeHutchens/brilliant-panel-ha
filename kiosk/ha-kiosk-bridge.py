@@ -14,11 +14,13 @@ The bus protocol is described in docs/hardware-and-services.md (section 6).
 """
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
 import threading
 import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, "/etc/ha-kiosk")
@@ -155,6 +157,8 @@ control = LoadControl()
 mqtt_link = None
 
 ERR_REQUEST = "Invalid request"
+ERR_PHOTO_SYNC_OFF = "Photo sync is off"
+photo_sync = None                      # the running PhotoSync (start_photo_sync), if any
 
 
 def run_systemctl(*args):
@@ -163,8 +167,13 @@ def run_systemctl(*args):
 
 
 def settings_get():
-    """The Settings tab's values, read fresh from kiosk.env and overrides.env."""
-    return common.settings_view(common.read_env(common.KIOSK_ENV), common.read_env(common.OVERRIDES_ENV))
+    """The Settings tab's values, read fresh from kiosk.env and overrides.env, and the photos'
+    Home Assistant folder with the last sync's result (PHOTOS, shown under "Sync photos now")."""
+    kiosk_env = common.read_env(common.KIOSK_ENV)
+    view = common.settings_view(kiosk_env, common.read_env(common.OVERRIDES_ENV))
+    view["PHOTOS"] = {"folder": kiosk_env.get("HA_PHOTO_FOLDER", "").strip().strip("/"),
+                      "status": photo_sync.last_note if photo_sync else ""}
+    return view
 
 
 def settings_post(body):
@@ -182,6 +191,14 @@ def settings_post(body):
     if reply.get("restart"):
         run_systemctl("try-restart", reply["restart"])
     return reply
+
+
+def sync_photos():
+    """The panel's "Sync photos now": the same sync as every PHOTO_SYNC_MINS, at once."""
+    if photo_sync is None:
+        return {"ok": False, "error": ERR_PHOTO_SYNC_OFF}
+    photo_sync.sync_now()
+    return {"ok": True}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -214,6 +231,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._reply(200, {"ok": False, "error": str(e)[:160]})
         if self.path == "/settings":         # the panel's Settings tab changes one setting
             return self._reply(200, settings_post(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0)))
+        if self.path == "/sync-photos":      # the Settings tab's "Sync photos now"
+            return self._reply(200, sync_photos())
         if self.path == "/wake":             # the UI wakes the screen (doorbell pop-up)
             try:                             # same as a touch: one harmless sync event on the touchscreen
                 with open("/dev/input/event0", "wb", buffering=0) as f:
@@ -702,8 +721,67 @@ def watch_motion():
         time.sleep(1)
 
 
+TOKEN_PATH = "/etc/ha-kiosk/token"
+HA_TIMEOUT_SECS = 10
+MIC_LOCK_SECS = 30
+VOICE_UNIT = "brilliant-voice"          # brilliant-mqtt's on-panel voice satellite
+VOICE_SWITCH_SUFFIX = "_voice_satellite"
+
+
+def ha_request(method, path, body=None):
+    """One Home Assistant REST call with the panel's token; the JSON reply."""
+    m = re.match(r"(https?://[^/\s]+)", read_kiosk_env().get("HA_URL", ""))
+    if not m:
+        raise OSError("no HA_URL")
+    with open(TOKEN_PATH, encoding="utf-8") as f:
+        token = f.read().strip()
+    req = urllib.request.Request(m.group(1) + path, method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=HA_TIMEOUT_SECS) as r:
+        return json.loads(r.read() or b"null")
+
+
+def unit_active(unit):
+    """True while a systemd unit runs."""
+    return subprocess.run(["systemctl", "is-active", "--quiet", unit], check=False).returncode == 0
+
+
+def enforce_mic_lock():
+    """ALLOW_MIC=0 also keeps brilliant-mqtt's voice satellite off (one pass).
+
+    The satellite is brilliant-mqtt's, switched from Home Assistant, so the lock is applied twice:
+    the unit on this panel is stopped, and the Voice satellite switch (VOICE_SWITCH, otherwise the
+    only switch.*_voice_satellite in HA) is turned back off, which makes brilliant-mqtt uninstall it.
+    """
+    env = common.read_env(common.KIOSK_ENV)
+    if not common.mic_denied(env):
+        return
+    if unit_active(VOICE_UNIT):
+        print("bridge: microphone locked: stopping the voice satellite", flush=True)
+        run_systemctl("stop", VOICE_UNIT)
+    try:
+        states = {s["entity_id"]: s["state"] for s in ha_request("GET", "/api/states")}
+        name = env.get("VOICE_SWITCH", "").strip()
+        found = [e for e in states if e.startswith("switch.") and e.endswith(VOICE_SWITCH_SUFFIX)]
+        entity = name or (found[0] if len(found) == 1 else "")
+        if entity and states.get(entity) == "on":
+            print(f"bridge: microphone locked: turning {entity} off", flush=True)
+            ha_request("POST", "/api/services/switch/turn_off", {"entity_id": entity})
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"bridge: microphone lock: Home Assistant not reached ({e})", flush=True)
+
+
+def watch_mic_lock():
+    """Apply the microphone lock every MIC_LOCK_SECS, so a satellite turned on later goes off again."""
+    while True:
+        enforce_mic_lock()
+        time.sleep(MIC_LOCK_SECS)
+
+
 def start_photo_sync():
     """Mirror screensaver photos from Home Assistant's media library (PHOTO_SYNC_MINS, default on)."""
+    global photo_sync
     import importlib.util
     spec = importlib.util.spec_from_file_location("ha_kiosk_photos", "/etc/ha-kiosk/ha-kiosk-photos.py")
     mod = importlib.util.module_from_spec(spec)
@@ -712,7 +790,8 @@ def start_photo_sync():
     if env.get("PHOTO_SYNC_MINS", "30") in ("0", "off"):
         print("bridge: HA photo sync off", flush=True)
         return
-    mod.PhotoSync(env).start()
+    photo_sync = mod.PhotoSync(env)
+    photo_sync.start()
 
 
 def main():
@@ -731,6 +810,7 @@ def main():
             print(f"bridge: waiting for message bus ({e})", flush=True)
             time.sleep(5)
     threading.Thread(target=watch_motion, daemon=True).start()
+    threading.Thread(target=watch_mic_lock, daemon=True).start()
     try:
         start_mqtt()
         threading.Thread(target=ring.run, daemon=True).start()

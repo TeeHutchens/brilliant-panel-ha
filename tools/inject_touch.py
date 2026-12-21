@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Inject synthetic touches into the panel's touchscreen, to test gestures without touching it.
-Run on the panel:  python3 inject_touch.py swipe2down | swipe3down | swipe3up | tap2 | tap3 | tap1 X Y
+Run on the panel:  python3 inject_touch.py swipe2down | swipe3down | swipe3up | tap2 | tap3 | tap1 X Y | drag1 X0 Y0 X1 Y1
 Writing to /dev/input/event0 delivers the events to every reader, exactly like real fingers.
 """
 import struct, sys, time
@@ -37,3 +37,6 @@ elif kind == "swipe2hold":     # two fingers move up and stay down for 4 s (for 
 elif kind == "tap1":
     x, y = int(sys.argv[2]), int(sys.argv[3])
     gesture([(x, y, x, y)], steps=2, dt=0.03)
+elif kind == "drag1":          # one finger, slowly (scrolls a page without flinging it)
+    x0, y0, x1, y1 = map(int, sys.argv[2:6])
+    gesture([(x0, y0, x1, y1)], steps=30, dt=0.03, hold=0.3)

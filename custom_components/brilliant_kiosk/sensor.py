@@ -23,6 +23,10 @@ from .entity import BrilliantKioskEntity
 PARALLEL_UPDATES = 0
 
 SETUP_STATES = ["active", "disabled", "failed", "in_progress", "not_installed", "unmanaged"]
+#: The privacy sensor's states, the same as the kiosk's own MQTT privacy sensor.
+PRIVACY_STATES = ["open", "mic_locked", "camera_locked", "mic_and_camera_locked"]
+#: kiosk.env values that lock the microphone or camera (as the panel reads them).
+DENY_VALUES = frozenset({"0", "off", "false", "no"})
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -34,6 +38,18 @@ class BrilliantSensorDescription(SensorEntityDescription):
 
 def _setup_state(data: KioskData) -> str | None:
     return data.setup.state if data.setup.state in SETUP_STATES else None
+
+
+def _denies(data: KioskData, key: str) -> bool:
+    return data.env.get(key, "").strip().strip("'\"").lower() in DENY_VALUES
+
+
+def _privacy(data: KioskData) -> str:
+    """Which of ALLOW_MIC / ALLOW_CAMERA lock the panel (kiosk.env, or its Settings tab)."""
+    mic, camera = _denies(data, "ALLOW_MIC"), _denies(data, "ALLOW_CAMERA")
+    if mic and camera:
+        return "mic_and_camera_locked"
+    return "mic_locked" if mic else "camera_locked" if camera else "open"
 
 
 SENSORS: tuple[BrilliantSensorDescription, ...] = (
@@ -50,6 +66,14 @@ SENSORS: tuple[BrilliantSensorDescription, ...] = (
         options=SETUP_STATES,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=_setup_state,
+    ),
+    BrilliantSensorDescription(
+        key="privacy",
+        translation_key="privacy",
+        device_class=SensorDeviceClass.ENUM,
+        options=PRIVACY_STATES,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_privacy,
     ),
     BrilliantSensorDescription(
         key="load",

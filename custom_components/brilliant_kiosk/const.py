@@ -119,8 +119,12 @@ ISSUE_ENV_DRIFT_UNSAFE: Final = "env_drift_unsafe"
 #: A newer stable kiosk release exists that this version of the integration cannot verify. One
 #: issue for the whole integration (not per panel), so its id has no config entry suffix.
 ISSUE_INTEGRATION_UPDATE: Final = "release_needs_integration_update"
+#: The GitHub repository this integration and its kiosk bundles are released from. A fork that
+#: publishes its own releases changes this one line (``scripts/release.py check`` enforces it).
+GITHUB_REPO: Final = "TeeHutchens/brilliant-panel-ha"
+GITHUB_URL: Final = f"https://github.com/{GITHUB_REPO}"
 #: Where the integration's own releases are listed (the way forward when no update is offered yet).
-INTEGRATION_RELEASES_URL: Final = "https://github.com/MikeI-Code/ha-brilliant-kiosk/releases"
+INTEGRATION_RELEASES_URL: Final = f"{GITHUB_URL}/releases"
 
 #: Home Assistant's Ring integration has cameras, and the ring-mqtt add-on (live video, fresh
 #: stills) is not installed. One issue for the whole integration, so its id has no entry suffix.
@@ -130,14 +134,16 @@ ISSUE_RING_LIVE: Final = "ring_live_video"
 TRANSLATION_RING_LIVE_MANUAL: Final = "ring_live_video_manual"
 #: Manual install instructions for ring-mqtt (the repair's "learn more" without a Supervisor).
 RING_LIVE_DOCS_URL: Final = (
-    "https://github.com/MikeI-Code/brilliant-ha-kiosk/blob/main/docs/"
+    f"{GITHUB_URL}/blob/main/docs/"
     "home-assistant-integration.md#ring-cameras-live-video-and-fresh-stills"
 )
 
 CONF_EXPECTED_FINGERPRINT: Final = "expected_fingerprint"
 
 #: Where the documentation explains how to fix what a repair issue cannot fix from Home Assistant.
-TROUBLESHOOTING_URL: Final = "https://github.com/MikeI-Code/ha-brilliant-kiosk#troubleshooting"
+TROUBLESHOOTING_URL: Final = (
+    f"{GITHUB_URL}/blob/main/docs/home-assistant-integration.md#troubleshooting"
+)
 
 #: The retained ``<base>/kiosk_state`` of a kiosk that is running. The kiosk and ha-kiosk-setup
 #: publish ``not_installed``, ``disabled`` and ``failed`` otherwise; only a running kiosk is

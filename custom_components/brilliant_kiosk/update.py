@@ -14,13 +14,13 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from pybrilliantkiosk import Release, is_newer, parse_version
 
 from . import BrilliantKioskConfigEntry
-from .const import CHANNEL_NIGHTLY, CHANNEL_STABLE, CONF_CHANNEL, DOMAIN
+from .const import CHANNEL_NIGHTLY, CHANNEL_STABLE, CONF_CHANNEL, DOMAIN, GITHUB_URL
 from .coordinator import BrilliantKioskCoordinator
 from .entity import BrilliantKioskEntity
 from .install import is_installable
 
 PARALLEL_UPDATES = 1
-RELEASE_URL = "https://github.com/MikeI-Code/brilliant-ha-kiosk/releases/tag/{tag}"
+RELEASE_URL = GITHUB_URL + "/releases/tag/{tag}"
 
 
 async def async_setup_entry(

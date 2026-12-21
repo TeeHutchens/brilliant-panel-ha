@@ -1,5 +1,23 @@
 # Contributing
 
+## Where things are
+
+| Folder | What it is | Ends up |
+|---|---|---|
+| `native/` | The panel's screen: QML, the Lovelace converter, icons, fonts | On the panel (bundle) |
+| `kiosk/` | The panel's services (bridge, display, photos, sliders…) and `ha-kiosk-setup` | On the panel (bundle) |
+| `systemd/`, `ssh-guard/` | The panel's service units, and the guard that keeps SSH reachable | On the panel |
+| `tools/` | Small panel tools (message bus, touch injection) and `gen_icons.py` | Partly on the panel |
+| `custom_components/brilliant_kiosk/` | The Home Assistant integration and its dashboard cards (`frontend/`) | In Home Assistant (Marketplace) |
+| `lib/pybrilliantkiosk/` | The integration's library, as the tests run it (HA installs it from PyPI) | Tests only |
+| `ha/themes/` | The Brilliant kiosk theme for Home Assistant | In Home Assistant, by hand |
+| `config/` | `kiosk.env.example` and the per-panel examples for `.private/` | Copied into `.private/` |
+| `scripts/` | Install, uninstall, logs, bundle build, release helpers | Your computer, CI |
+| `tests/` | Python (`pytest`), card logic (`tests/js`) and browser (`tests/browser`) tests | CI |
+| `docs/` | Manual, integration, design, releasing, hardware notes, screenshots | GitHub |
+
+`.private/` (your settings, panel passwords, photos) is never committed. `dist/` is build output.
+
 ## Tests
 
 | What | Command | Needs |
@@ -66,22 +84,15 @@ brilliant-mqtt itself should go there as a pull request, not into this repo.
 
 ## Releases
 
-This fork numbers its releases by date, like Home Assistant, so they can never be confused with
-the original project's (`v1.x` for the kiosk, `0.x` for the integration):
+This fork numbers its releases by date, `X.Y.Z` (`2026.12.1`, `2026.12.2`, `2027.1.1`), so they
+can never be confused with the original project's (`v1.x` for the kiosk, `0.x` for the
+integration). The kiosk bundle and the integration share the one number and the one tag. There
+are no `b1` betas: panels only understand `X.Y.Z`, so they would never be offered one.
 
-| | Tag | Integration `manifest.json` |
-|---|---|---|
-| Release | `v2026.12.0` (year, month, then 0, 1, 2… within the month) | `2026.12.0` |
-| Beta | `v2026.12.0b1`, `b2`… | `2026.12.0b1` |
+To release: add the `## vX.Y.Z` section to `CHANGELOG.md`, push, and run the **Release**
+workflow (`gh workflow run release.yml -f version=X.Y.Z`). It tests, builds and pins the bundle,
+commits and tags the release, and publishes it. The details, and what to check afterwards, are in
+[docs/RELEASING.md](docs/RELEASING.md).
 
-The kiosk bundle and the integration share the one number. To release:
-
-1. Set `version` in `custom_components/brilliant_kiosk/manifest.json`, add the `CHANGELOG.md`
-   entry, and update the tag in the README's Install steps and in `docs/MANUAL.md`.
-2. Commit, then tag: `git tag -a v2026.12.0 -m "brilliant-panel-ha v2026.12.0"`.
-3. Push the branch and **that one tag** (`git push origin main v2026.12.0`). Never `git push --tags`:
-   the original project's tags come along with `git fetch upstream` and would trigger its workflows.
-4. Publish a GitHub release from the tag (tick *pre-release* for a beta). `release.yml` builds and
-   attaches the bundle.
-
+Never `git push --tags`: the original project's tags come along with `git fetch upstream`.
 The original project's nightly and PyPI workflows only run in its own repository.

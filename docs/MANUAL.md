@@ -85,7 +85,7 @@ in the config protects against a spoofed device on your network.
 ```bash
 git clone https://github.com/TeeHutchens/brilliant-panel-ha.git
 cd brilliant-panel-ha
-git checkout v2026.12.0b1      # this fork's newest beta
+git checkout "$(git describe --tags --abbrev=0)"   # the newest release
 mkdir -p .private
 ```
 
@@ -198,9 +198,12 @@ Then run `scripts/install.sh panel1` again.
 ### 2.6 Make the screens editable in Home Assistant
 
 The kiosk builds its screens from a Home Assistant dashboard named by `LAYOUT_DASHBOARD`
-(default `panel-layout`). Either create that dashboard by hand (*Settings*, *Dashboards*, *Add
-dashboard*, *New dashboard from scratch*, URL `panel-layout`) and add cards, or publish a
-starter layout:
+(default `panel-layout`). Give each panel its own dashboard, named after the panel's device in
+Home Assistant (device **Hallway Panel**, dashboard URL `hallway-panel`, and
+`LAYOUT_DASHBOARD=hallway-panel` in `.private/<panel>.kiosk.env`): the dashboard's Settings view
+and the panel's own photo folder are found by that name (README, *One dashboard per panel*).
+Either create that dashboard by hand (*Settings*, *Dashboards*, *Add dashboard*, *New dashboard
+from scratch*) and add cards, or publish a starter layout:
 
 ```bash
 pip install websockets
@@ -1017,10 +1020,13 @@ The **`ha-kiosk-display`** service owns the screen:
    Only new or changed files are copied, and files you delete are removed from the panel.
 2. **From Home Assistant (easiest from a phone)**: in HA open **Media → My media** and upload
    photos. Every panel checks for new or removed photos every `PHOTO_SYNC_MINS` (30) minutes and
-   mirrors them, subfolders included. To use only one folder of My media, set `HA_PHOTO_FOLDER` to its name (folders can
-   be created with an add-on such as Samba share or File editor, under `/media`). To show new
-   photos right away, press the panel's **Sync photos** button in the Brilliant Kiosk integration
-   (a dashboard button can press it on every panel at once).
+   mirrors them. Set `HA_PHOTO_FOLDER` to a folder of My media (e.g. `Panel photos`; *Manage →
+   New folder* in the media browser). A subfolder named like a panel (*Panel photos › Hallway
+   Panel*, for `LAYOUT_DASHBOARD=hallway-panel`) holds that panel's own photos, its subfolders
+   included; a panel without one, or whose subfolder is empty, shows the photos directly in the
+   folder, never another panel's. To show new photos right away, tap **Sync photos now** on the
+   panel's Settings tab, or press the panel's **Sync photos** button in the Brilliant Kiosk
+   integration (a dashboard button can press it on every panel at once).
 
 With no photos of your own, the panels show the photos added through the Brilliant app (which also
 include some of Brilliant's demo albums), then Brilliant's stock art. Photos are resized when shown,
@@ -1055,7 +1061,7 @@ is `/etc/ha-kiosk/kiosk.env`, with the saved copy `ha-kiosk-setup` rebuilds it f
 | Setting | Default | Meaning |
 |---|---|---|
 | `HA_URL` | — | Home Assistant on the LAN, e.g. `http://192.168.1.10:8123` (web mode loads the full URL) |
-| `LAYOUT_DASHBOARD` | `panel-layout` | HA dashboard to build the screens from. Empty = use `layout.json`. |
+| `LAYOUT_DASHBOARD` | `panel-layout` | HA dashboard to build the screens from, named after the panel (`hallway-panel`); it also names the panel's own photo subfolder. Empty = use `layout.json`. |
 | `KIOSK_MODE` | `native` | `native` (this UI) or `web` (HA's own dashboard in a browser; works, but slow on this CPU) |
 | `HA_ZOOM` | `2.0` | Web mode only: page zoom |
 | `TZ` / `TZ_LOCAL` | US Eastern | POSIX time zone for the clock (`TZ`) and the display schedule (`TZ_LOCAL`); set both the same (the panel runs in UTC) |
@@ -1088,7 +1094,7 @@ is `/etc/ha-kiosk/kiosk.env`, with the saved copy `ha-kiosk-setup` rebuilds it f
 | `SCREENSAVER` | `1` | `1` = photo slideshow, `0` = just dim |
 | `PHOTO_LEVEL` | `12` | Screensaver brightness |
 | `PHOTO_SECS` | `15` | Seconds per photo |
-| `HA_PHOTO_FOLDER` | — (all of My media) | Folder in HA's **My media** to sync screensaver photos from |
+| `HA_PHOTO_FOLDER` | — (My media itself) | Folder in HA's **My media** to sync screensaver photos from: its subfolder named like the panel, otherwise the photos directly in it |
 | `PHOTO_SYNC_MINS` | `30` | How often to sync photos from HA (`0` = off) |
 | `PHOTO_DIRS` | — | Advanced: show exactly these panel folders, ignoring the rules above |
 | `STOCK_ART` | `fallback` | Brilliant's preloaded art: `fallback` = only when there are no photos, `mix` = always add it, `off` = never |

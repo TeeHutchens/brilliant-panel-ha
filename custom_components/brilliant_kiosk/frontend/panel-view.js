@@ -15,11 +15,15 @@
 // Any other card is Home Assistant's own, unchanged. In edit mode every card sits in Home
 // Assistant's own edit wrapper (hui-card-edit-mode: tap to edit; menu to duplicate, copy, cut,
 // delete), the one its sections view uses. Masonry's hui-card-options isn't loaded outside masonry.
+// Beside the tab in edit mode is the Brilliant switches list (settings-view.js). A view whose path
+// is "settings" is the dashboard's Settings view for its panel instead (settings-view.js), and is
+// never a tab on the panel.
 const version = new URL(import.meta.url).search;
-const { convert, itemsOf, SCREENSAVER_PATH } = await import(new URL(`./lovelace-layout.js${version}`, import.meta.url).href);
+const { convert, itemsOf, SCREENSAVER_PATH, SETTINGS_PATH } = await import(new URL(`./lovelace-layout.js${version}`, import.meta.url).href);
 const { planCard, viewIndex } = await import(new URL(`./view-logic.js${version}`, import.meta.url).href);
 const { SPAN } = await import(new URL(`./tile-logic.js${version}`, import.meta.url).href);
 const { TILE_TAGS } = await import(new URL(`./panel-tiles.js${version}`, import.meta.url).href);
+await import(new URL(`./settings-view.js${version}`, import.meta.url).href);
 
 const HASS_POLL_MS = 1000;
 const EDIT_WRAPPER = "hui-card-edit-mode";   // HA's edit overlay and card menu (sections view)
@@ -30,6 +34,9 @@ const COLUMNS = 12;
 
 const VIEW_STYLE = `
   :host { display: block; padding: 16px 10px 72px; }
+  .wrap { display: flex; gap: 24px; justify-content: center; align-items: flex-start; }
+  .wrap > .col { flex: 1 1 ${PANEL_WIDTH_PX}px; margin: 0; }
+  aside { flex: 0 0 280px; position: sticky; top: 16px; }
   .col { max-width: ${PANEL_WIDTH_PX}px; margin: 0 auto; display: grid;
          grid-template-columns: repeat(${COLUMNS}, minmax(0, 1fr)); gap: 10px; align-items: start; }
   .col > *, .box > * { grid-column: span ${COLUMNS}; min-width: 0; }
@@ -83,14 +90,32 @@ class BrilliantPanelView extends HTMLElement {
   _render() {
     if (!this._config) return;
     const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>${VIEW_STYLE}</style><div class="col"></div>`;
-    const col = root.querySelector(".col");
-    const cards = this._config.cards || [];
     const edit = this._editMode();
+    const settings = String(this._config.path || "").toLowerCase() === SETTINGS_PATH;
+    this._made = [];
+    root.innerHTML = `<style>${VIEW_STYLE}</style>` + (edit && !settings ? `<div class="wrap"><aside></aside><div class="col"></div></div>` : `<div class="col"></div>`);
+    const col = root.querySelector(".col");
+    if (settings) {
+      const el = document.createElement("brilliant-settings");
+      el.lovelace = this._lovelace;
+      el.config = this._config;
+      el.style.gridColumn = `span ${COLUMNS}`;
+      col.append(el);
+      this._made.push(el);
+      if (this._hass) el.hass = this._hass;
+      return;
+    }
+    if (edit) {
+      const list = document.createElement("brilliant-switches");
+      list.lovelace = this._lovelace;
+      list.viewIndex = this._viewIndex();
+      root.querySelector("aside").append(list);
+      this._made.push(list);
+    }
+    const cards = this._config.cards || [];
     const nameOf = (e) => this._hass?.states?.[e]?.attributes?.friendly_name || e;
     const layout = convert({ views: [this._config] }, nameOf);
     const ctx = { insideTemp: layout.insideTemp, viewTitle: this._config.title || "" };
-    this._made = [];
     if (String(this._config.path || "").toLowerCase() === SCREENSAVER_PATH) {
       col.append(this._note("The panel's screensaver settings. This tab isn't on the panel; a weather card " +
         "here picks the screensaver's weather. Photos come from Media → Panel photos (then Sync photos)."));
@@ -152,6 +177,9 @@ class BrilliantPanelView extends HTMLElement {
     return el;
   }
 
+  /** This view's index in the dashboard (HA sets `index`; recent versions also set `path`). */
+  _viewIndex() { return Number.isInteger(this.index) ? this.index : viewIndex(this._path); }
+
   _note(text) {
     const n = document.createElement("div");
     n.className = "note";
@@ -168,8 +196,7 @@ class BrilliantPanelView extends HTMLElement {
     const wrap = document.createElement(EDIT_WRAPPER);
     wrap.hass = this._hass;
     wrap.lovelace = this._lovelace;
-    // HA gives a view `index`; recent versions also give `path`. Prefer index where it is set.
-    wrap.path = [Number.isInteger(this.index) ? this.index : viewIndex(this._path), index];
+    wrap.path = [this._viewIndex(), index];
     wrap.append(box);
     this._made.push(wrap);
     return wrap;

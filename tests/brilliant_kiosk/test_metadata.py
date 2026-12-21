@@ -11,6 +11,7 @@ from pathlib import Path
 import custom_components.brilliant_kiosk as package
 import pytest
 import yaml
+from custom_components.brilliant_kiosk.const import GITHUB_REPO, GITHUB_URL
 from custom_components.brilliant_kiosk.pinned import PINNED_RELEASES
 from homeassistant.const import __version__ as HA_VERSION
 
@@ -54,10 +55,10 @@ def test_the_workflow_uses_the_requirements_file_and_checks_formatting() -> None
 
 def test_manifest_links_and_quality_scale() -> None:
     manifest = _json("manifest.json")
-    base = "https://github.com/MikeI-Code/brilliant-ha-kiosk"
-    # The docs live where users land: the distribution repo's README (the full integration doc).
-    assert manifest["documentation"] == "https://github.com/MikeI-Code/ha-brilliant-kiosk"
-    assert manifest["issue_tracker"] == f"{base}/issues"
+    # One repository for the code, the docs (its README) and the releases panels download.
+    assert manifest["documentation"] == GITHUB_URL == f"https://github.com/{GITHUB_REPO}"
+    assert manifest["issue_tracker"] == f"{GITHUB_URL}/issues"
+    assert manifest["codeowners"] == [f"@{GITHUB_REPO.split('/')[0]}"]
     assert (
         manifest["quality_scale"] == "platinum"
     )  # every rule in quality_scale.yaml is done/exempt
@@ -187,29 +188,23 @@ def test_en_json_resolves_the_references_of_strings_json() -> None:
 # -- the pinned release table -------------------------------------------------------------------
 
 
-def test_pinned_releases_are_well_formed_and_include_the_first_stable_release() -> None:
-    assert "v1.4.0" in PINNED_RELEASES
+def test_pinned_releases_are_well_formed() -> None:
     for tag, pinned in PINNED_RELEASES.items():
         assert re.fullmatch(r"v\d+\.\d+\.\d+", tag), tag  # stable tags only, never a nightly
         assert re.fullmatch(r"[0-9a-f]{64}", pinned.sha256), tag
         assert 0 < pinned.size < 50 * 1024 * 1024, tag
-    # Checked against the GitHub release assets (API digest and size, .sha256 asset, local sha256).
-    assert PINNED_RELEASES["v1.4.0"].sha256 == (
-        "6ea396194a70a5e130325fb21c1c9c24f310a95043c32bf704aa8fd9d8b85cf1"
-    )
-    assert PINNED_RELEASES["v1.4.0"].size == 774344
-    assert PINNED_RELEASES["v1.5.0"].sha256 == (
-        "468fcfd6dda0dadac870a5ab06e20a21045d6606dc010752266be67e07252856"
-    )
-    assert PINNED_RELEASES["v1.5.0"].size == 823449
 
 
-def test_the_newest_stable_release_in_the_changelog_is_pinned() -> None:
-    """A stable release the integration can't install is offered and then refused: pin each one."""
+def test_every_release_of_this_repository_in_the_changelog_is_pinned() -> None:
+    """A stable release the integration can't install is offered and then refused: pin each one.
+
+    The release workflow pins a version and brackets its heading in one commit (release.py pin).
+    Versions from 2026 on are this repository's; the older ``## [v1.x.y]`` sections are the
+    original project's releases, from another repository, and are not pinned here.
+    """
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    newest = re.search(r"^## \[(v\d+\.\d+\.\d+)\]", changelog, re.M)
-    assert newest is not None
-    assert newest.group(1) in PINNED_RELEASES
+    released = re.findall(r"^## \[(v(\d+)\.\d+\.\d+)\]", changelog, re.M)
+    assert [tag for tag, year in released if int(year) >= 2026 and tag not in PINNED_RELEASES] == []
 
 
 def test_the_integration_never_reads_other_integrations_config_entries() -> None:

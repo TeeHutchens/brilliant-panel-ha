@@ -44,6 +44,7 @@ from .const import (
     CONF_PRIVATE_KEY,
     DEFAULT_PORT,
     DOMAIN,
+    GITHUB_REPO,
     INTEGRATION_RELEASES_URL,
     ISSUE_ENV_DRIFT,
     ISSUE_ENV_DRIFT_UNSAFE,
@@ -101,7 +102,7 @@ class ReleasesCoordinator(DataUpdateCoordinator[tuple[Release, ...]]):
             name=f"{DOMAIN} releases",
             update_interval=RELEASES_INTERVAL,
         )
-        self.client = Releases(async_get_clientsession(hass))
+        self.client = Releases(async_get_clientsession(hass), GITHUB_REPO)
 
     async def _async_update_data(self) -> tuple[Release, ...]:
         try:

@@ -26,7 +26,15 @@
       "version": { "default": "mdi:tag" },
       "setup_state": { "default": "mdi:package-variant-closed" },
       "load": { "default": "mdi:cpu-32-bit" },
-      "memory_used": { "default": "mdi:memory" }
+      "memory_used": { "default": "mdi:memory" },
+      "privacy": {
+        "default": "mdi:shield-lock-open",
+        "state": {
+          "mic_locked": "mdi:microphone-off",
+          "camera_locked": "mdi:camera-off",
+          "mic_and_camera_locked": "mdi:shield-lock"
+        }
+      }
     }
   },
   "services": {

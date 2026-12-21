@@ -54,21 +54,27 @@ state topic). Set MQTT up first and make sure your panels publish to the same br
 
 ### Marketplace (Home Assistant 2026.11 and newer)
 
-1. **Settings, Marketplace, Add from link**, enter `MikeI-Code/ha-brilliant-kiosk`.
+1. **Settings → Marketplace → Add from link**, and enter
+   `https://github.com/TeeHutchens/brilliant-panel-ha`.
 2. Install **Brilliant Kiosk** and restart Home Assistant when asked.
 3. **Settings, Devices & services, Add integration, Brilliant Kiosk**.
 
-The integration is distributed from
-[github.com/MikeI-Code/ha-brilliant-kiosk](https://github.com/MikeI-Code/ha-brilliant-kiosk); it
-is developed, tested and released from this repository. HACS does not run on Home Assistant
+The integration is developed, tested and released from this repository: each release has the
+integration and the kiosk bundle it installs, under one tag ([RELEASING.md](RELEASING.md)). The
+Marketplace shows new releases under *Settings → Updates*. HACS does not run on Home Assistant
 2026.11 and newer.
+
+**Not the original project.** This fork uses the same integration (`brilliant_kiosk`) as the
+original [brilliant-ha-kiosk](https://github.com/MikeI-Code/brilliant-ha-kiosk), which is also
+added from a link. Install one or the other: if the original is installed, remove it in the
+Marketplace first (your panels and their settings stay).
 
 ### HACS
 
 For Home Assistant 2026.10.4 to 2026.10.
 
 1. In HACS, open the three-dot menu, **Custom repositories**, add
-   `https://github.com/MikeI-Code/ha-brilliant-kiosk` with category **Integration**.
+   `https://github.com/TeeHutchens/brilliant-panel-ha` with category **Integration**.
 2. Search for **Brilliant Kiosk**, download it, and restart Home Assistant.
 3. Go to **Settings, Devices & services, Add integration**, choose **Brilliant Kiosk**.
    A panel that is already publishing over MQTT is also offered as a discovered device.
@@ -187,12 +193,12 @@ used; change it on the broker) and to every value you write with `set_env`. The 
 values before anything is downloaded. Spaces and `; | & > ( ) #` are fine.
 
 **What gets installed.** Only the latest *stable* release, and only if its SHA-256 and size are in
-the table pinned inside the integration (`custom_components/brilliant_kiosk/pinned.py`). That table
-is a trust-on-first-use snapshot: the v1.4.0 entry was taken from GitHub on 2026-11-09 and checked
-three ways (the API's asset digest and size, the `.sha256` asset, and a local `sha256sum` of the
-download). It is not independent of GitHub at that moment, but after it someone who could replace
-a release on GitHub could replace its `.sha256` file too, and still not the table you installed
-with the integration. If the newest release is not in
+the table pinned inside the integration (`custom_components/brilliant_kiosk/pinned.py`). Each
+release pins its own bundle in the same tagged code ([RELEASING.md](RELEASING.md)), so the
+integration you install can install the kiosk released with it. That is trust on first use: it
+does not protect a release that was tampered with while it was made, but afterwards someone who
+could replace a release on GitHub could replace its `.sha256` file too, and still not the table you
+installed with the integration. If the newest release is not in
 the table yet, the install is refused with an explanation: update the integration, or untick
 **Install the kiosk now** and install by hand ([manual](MANUAL.md#24-install)). The bundle is also verified
 again on the panel by `ha-kiosk-setup`, with the pinned size. The settings written to the panel
@@ -400,7 +406,7 @@ and every IP address removed.
 | **Panel settings differ and some cannot be fixed from Home Assistant** | As above, but a running value contains a character that is not allowed. Root shell scripts read that file, so the integration never rewrites such a line. | No fix button. On the panel over SSH: edit the named keys in `/etc/ha-kiosk/kiosk.env` to remove the character (the issue then becomes the fixable one above), or run `ha-kiosk-setup reapply` to rebuild the running copy from the saved one. |
 | **The MQTT provider could not be applied** | Changing the MQTT provider option needed a settings change on the panel, which failed, or a poll found the panel running a different provider than the option says. | Submit applies the chosen provider again and shows the panel's reason if it still refuses. |
 
-| **Brilliant Kiosk {release} needs a newer version of this integration** | A newer stable kiosk release exists whose checksum the installed version of the integration does not contain, so it cannot be installed (the update entity does not offer it). One issue for the whole integration, not per panel; it goes away once an integration version that includes the release is installed. | Submit installs the integration update through its Marketplace update entity (shown with the installed and the available version) and asks you to restart Home Assistant. If the Marketplace has no update yet, the fix says so; check Settings → Updates later or see the [integration releases](https://github.com/MikeI-Code/ha-brilliant-kiosk/releases). |
+| **Brilliant Kiosk {release} needs a newer version of this integration** | A newer stable kiosk release exists whose checksum the installed version of the integration does not contain, so it cannot be installed (the update entity does not offer it). One issue for the whole integration, not per panel; it goes away once an integration version that includes the release is installed. | Submit installs the integration update through its Marketplace update entity (shown with the installed and the available version) and asks you to restart Home Assistant. If the Marketplace has no update yet, the fix says so; check Settings → Updates later or see the [integration releases](https://github.com/TeeHutchens/brilliant-panel-ha/releases). |
 | **Ring cameras can show live video and fresh pictures on the panels** | Home Assistant's Ring integration is loaded and has at least one camera, and the [ring-mqtt](https://github.com/tsightler/ring-mqtt-ha-addon) add-on is not installed. One issue for the whole integration; severity warning. Checked at start-up and then once an hour. | With a Supervisor: Submit starts the guided setup in [Ring cameras](#ring-cameras-live-video-and-fresh-stills). Without one the issue has no fix button and links to the manual instructions there. Use **Ignore** on the issue to dismiss it for good. |
 
 The fix finds the integration's own update entity in the entity registry: an `update` entity of

@@ -7,7 +7,7 @@ from the original project is in [LOCAL-CHANGES.md](LOCAL-CHANGES.md); this page 
 
 Everything follows from the device. A Brilliant Control runs an NXP i.MX6 DualLite: two Cortex-A9
 cores, an early-2010s design, with a Vivante GPU. With Brilliant's own screen stopped there is
-about 260 MB of memory free ([device survey](device-survey.md)). Whatever runs on it has to be
+about 260 MB of memory free ([hardware and services](hardware-and-services.md)). Whatever runs on it has to be
 light on CPU and memory, and use the GPU for drawing.
 
 ## A native screen, not a web page
@@ -28,7 +28,8 @@ cards it can't draw, naming them in its log.
 
 ## The layout lives in Home Assistant
 
-You design the screens on an ordinary Home Assistant dashboard (`panel-layout`). The panel reads
+You design the screens on an ordinary Home Assistant dashboard, one per panel and named after it
+(`hallway-panel` for the device *Hallway Panel*). The panel reads
 it over the WebSocket, converts it with `native/LovelaceLayout.js`, and redraws within a second
 when you press Save (`lovelace_updated` events). It also caches the last layout on the panel, so
 it boots with its screens even when Home Assistant is down.
@@ -40,10 +41,31 @@ where your home is described.
 Special views:
 
 - A view whose path is `music` (or `sonos`) becomes the Music tab.
-- A view whose path is `screensaver` is no tab at all: it is the screensaver's settings page in
-  Home Assistant, and its weather card picks the screensaver's weather.
+- A view whose path is `settings` is no tab at all: it is the dashboard's Settings view in Home
+  Assistant (`settings-view.js`), for its panel's lights, privacy locks and screensaver. (The older
+  `screensaver` view works the same way; its weather card picks the screensaver's weather.)
 - **Settings** is built into the panel, always last, so that the panel's own settings (voice,
-  camera, motion wake) still work with Home Assistant down.
+  camera, motion wake, the screensaver and its photo sync) still work with Home Assistant down.
+
+### Two Settings screens
+
+The panel's Settings tab holds what is changed standing at the wall: switches, − / + and a sync
+button, all through the panel's own bridge, so they work without Home Assistant. The dashboard's
+Settings view holds what needs typing or a file: light names and icons (HA's own entity settings),
+photos (HA's media browser). Neither duplicates the other's editor, and both write the same
+settings, so Home Assistant's entities and the panel always agree.
+
+The Settings view finds its panel by name, never by entity id: the dashboard's URL is the slug of
+the panel's device name, and its entities are found by what they are (translation keys), so a
+renamed entity keeps working. The panel's photo subfolder is found by the same slug (from
+`LAYOUT_DASHBOARD`), which is why one name ties the device, the dashboard and the photos together.
+
+### The microphone lock
+
+`ALLOW_MIC=0` is a hard lock: it lives only in `kiosk.env`, which neither the panel nor Home
+Assistant can write. brilliant-mqtt's voice satellite isn't ours, so the lock reaches it from both
+ends: the bridge stops its unit on the panel and turns its Home Assistant switch back off every
+30 seconds, which also makes brilliant-mqtt uninstall it.
 
 ## Home Assistant shows the panel's look
 
@@ -84,8 +106,9 @@ format, readable with `cat`, and it works without Home Assistant.
 
 ## Several panels
 
-Each panel names its dashboard in its own `kiosk.env` (`LAYOUT_DASHBOARD`), so give each panel its
-own dashboard (`panel-layout-hall`, `panel-layout-bedroom`, …) and its own screens. The original
+Each panel names its dashboard in its own `kiosk.env` (`LAYOUT_DASHBOARD`): one dashboard per
+panel, named after it (`hallway-panel`, `kitchen-panel`, …), with its own screens, Settings view
+and photo subfolder. Two panels are tested with stand-ins only. The original
 project's per-panel settings files for installing several panels ([manual](MANUAL.md)) and its
 features between panels, such as intercom, are still in the repo but untested here, because this
 fork's test setup is a single panel.

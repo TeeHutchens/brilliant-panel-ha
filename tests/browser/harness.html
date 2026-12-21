@@ -39,7 +39,7 @@ window.views = async () => {
  * (stand-ins naming the card type), then hass.
  * @returns the view element
  */
-window.mount = async (config, { edit = false, hass, index = 0, pathToo = true } = {}) => {
+window.mount = async (config, { edit = false, hass, index = 0, pathToo = true, lovelace = {} } = {}) => {
   await import("/custom_components/brilliant_kiosk/frontend/brilliant-cards.js?v=test");
   document.querySelector("brilliant-panel-view")?.remove();
   document.querySelector("home-assistant")?.remove();   // left by a test of the hass fallback
@@ -48,7 +48,7 @@ window.mount = async (config, { edit = false, hass, index = 0, pathToo = true } 
   v.index = index;
   if (pathToo) v.path = ["views", index];
   v.isStrategy = false;
-  v.lovelace = { editMode: edit, config: { views: [config] } };
+  v.lovelace = { editMode: edit, config: { views: [config] }, ...lovelace };
   v.setConfig(config);
   v.cards = (config.cards || []).map((c) => {
     const d = document.createElement("div");

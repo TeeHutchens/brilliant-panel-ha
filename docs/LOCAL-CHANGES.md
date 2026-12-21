@@ -22,7 +22,11 @@ whether you have one panel or several.
 | Hide the forecast | Today's high instead of a 5-day strip | `show_forecast: false` on the weather card |
 | Power-switch lights | Smart bulbs behind a wall switch can switch it back on | A visibility rule on the tile |
 | Cloud block (stops the memory leak) | The panel no longer runs out of memory and reboots every ~2 h | Automatic (installed with the kiosk) |
-| Settings tab | Voice, Camera and Motion wake changed at the panel itself | Automatic: always the last tab |
+| Settings tab | Voice, Camera, Motion wake and the screensaver changed at the panel itself | Automatic: always the last tab |
+| One dashboard per panel, with a Settings view | Each panel's lights, privacy locks and screensaver in HA, bound to that panel | Name the device and dashboard alike, add a `settings` view (README) |
+| Brilliant switches list | Every brilliant-mqtt light beside the tab in edit mode, with + Add | Automatic in edit mode |
+| Per-panel photos | A panel shows its own photo subfolder, or the shared photos | A folder named like the panel inside *Panel photos* |
+| Hard microphone lock | `ALLOW_MIC=0` also keeps brilliant-mqtt's voice satellite off | `ALLOW_MIC=0` in `kiosk.env` |
 | Brilliant service pruning | 19 unused Brilliant services stay off; about 300 MB more free memory | `BRILLIANT_PRUNE=1` ([which services](hardware-and-services.md#52-which-brilliant-services-the-panel-needs-tested-2026-12-20)) |
 
 ## Light tiles: bar or fill
@@ -142,11 +146,13 @@ It is built into the panel, so it is there even when Home Assistant is down.
 
 | Row | What it changes | Needs Home Assistant |
 |---|---|---|
-| **Voice assistant** | brilliant-mqtt's voice satellite switch (`VOICE_SWITCH`, or the only `switch.*_voice_satellite`); shows the wake word | Yes |
-| **Camera** | The `ALLOW_CAMERA` lock. A block in `kiosk.env` wins and can't be undone here: the row shows "Blocked in kiosk.env" | No |
+| **Voice assistant** | brilliant-mqtt's voice satellite switch (`VOICE_SWITCH`, or the only `switch.*_voice_satellite`); shows the wake word. Locked, with "Microphone locked in kiosk.env", while `ALLOW_MIC=0` | Yes |
+| **Camera** | The `ALLOW_CAMERA` lock. A block in `kiosk.env` wins and can't be undone here: the row shows "Camera locked in kiosk.env" | No |
 | **Motion wake** | `MOTION_WAKE`: Day, Always or Off | No |
+| **Screensaver** | `SCREENSAVER`, *Starts after* (`IDLE_DIM_SECS`, 1–60 min), *Seconds per photo* (`PHOTO_SECS`), *Brightness* (`PHOTO_LEVEL`), *Weather* (`SCREENSAVER_WEATHER`) | No |
+| **Photos** | **Sync photos now** (`POST /sync-photos`), the photo count and where to add photos | Yes, for the sync |
 
-Camera and Motion wake go through the panel's bridge (`GET`/`POST /settings`, 127.0.0.1 only) into
+Camera, Motion wake and the screensaver go through the panel's bridge (`GET`/`POST /settings`, 127.0.0.1 only) into
 `/var/lib/ha-kiosk/overrides.env`, the same file the kiosk's Home Assistant switches write; the
 capture service reads the camera choice from both files, so a block made at the panel survives a
 reinstall. With the kiosk's MQTT on (`MQTT_HOST`), the panel's device in HA also gets a **Camera**

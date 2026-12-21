@@ -85,13 +85,29 @@ OVERRIDES_HEADER = "# Written by ha-kiosk-bridge (Home Assistant / MQTT). Overri
 DENY = ("0", "off", "false", "no")
 
 ALLOW_CAMERA = "ALLOW_CAMERA"
+ALLOW_MIC = "ALLOW_MIC"
 MOTION_WAKE = "MOTION_WAKE"
-CAMERA_ALLOWED, CAMERA_BLOCKED = "1", "0"
+SCREENSAVER = "SCREENSAVER"
+SCREENSAVER_WEATHER = "SCREENSAVER_WEATHER"
+IDLE_DIM_SECS = "IDLE_DIM_SECS"
+PHOTO_SECS = "PHOTO_SECS"
+PHOTO_LEVEL = "PHOTO_LEVEL"
+ON, OFF = "1", "0"
+CAMERA_ALLOWED, CAMERA_BLOCKED = ON, OFF
 MOTION_WAKE_DEFAULT = "day"
-# The only settings the Settings tab can change, and their allowed values.
-SETTING_VALUES = {ALLOW_CAMERA: (CAMERA_ALLOWED, CAMERA_BLOCKED), MOTION_WAKE: ("day", "always", "off")}
-# The service that has to restart for a changed setting to take effect.
-SETTING_RESTARTS = {ALLOW_CAMERA: "ha-kiosk-capture", MOTION_WAKE: "ha-kiosk-display"}
+DISPLAY_SERVICE = "ha-kiosk-display"
+# The on/off and choice settings the Settings tab can change, and their allowed values.
+SETTING_VALUES = {ALLOW_CAMERA: (CAMERA_ALLOWED, CAMERA_BLOCKED), MOTION_WAKE: ("day", "always", "off"),
+                  SCREENSAVER: (ON, OFF), SCREENSAVER_WEATHER: (ON, OFF)}
+# The number settings: (lowest, highest, the panel's default). The defaults are those of
+# ha-kiosk-display.sh and native/Screensaver.qml; the ranges are the integration's numbers'.
+SETTING_RANGES = {IDLE_DIM_SECS: (60, 3600, 300), PHOTO_SECS: (5, 600, 15), PHOTO_LEVEL: (0, 15, 12)}
+# The service that has to restart for a changed setting to take effect (the screensaver's photo
+# timing and weather are read by the UI each time the screensaver starts, so the display restart
+# is only needed for the others; restarting it for all of them keeps one rule).
+SETTING_RESTARTS = {ALLOW_CAMERA: "ha-kiosk-capture", MOTION_WAKE: DISPLAY_SERVICE, SCREENSAVER: DISPLAY_SERVICE,
+                    SCREENSAVER_WEATHER: DISPLAY_SERVICE, IDLE_DIM_SECS: DISPLAY_SERVICE,
+                    PHOTO_SECS: DISPLAY_SERVICE, PHOTO_LEVEL: DISPLAY_SERVICE}
 ERR_UNKNOWN, ERR_INVALID, ERR_LOCKED = "Unknown setting", "Invalid value", "Blocked in kiosk.env"
 
 
@@ -140,26 +156,55 @@ def camera_denied(kiosk_env, overrides):
     return denies(kiosk_env.get(ALLOW_CAMERA)) or denies(overrides.get(ALLOW_CAMERA))
 
 
+def mic_denied(kiosk_env):
+    """The microphone lock: ALLOW_MIC=0 in kiosk.env (it is never a runtime override)."""
+    return denies(kiosk_env.get(ALLOW_MIC))
+
+
+def _number(raw, key):
+    """A whole number inside the key's range, as a string, or None."""
+    low, high, _ = SETTING_RANGES[key]
+    if isinstance(raw, bool) or not isinstance(raw, (int, str)):
+        return None
+    text = str(raw).strip()
+    if not re.fullmatch(r"-?\d{1,6}", text) or not low <= int(text) <= high:
+        return None
+    return str(int(text))
+
+
 def settings_view(kiosk_env, overrides):
     """What the Settings tab shows: the effective value of each setting it can change."""
-    motion = overrides.get(MOTION_WAKE, kiosk_env.get(MOTION_WAKE, MOTION_WAKE_DEFAULT))
-    return {
+    effective = {**kiosk_env, **overrides}
+    motion = effective.get(MOTION_WAKE, MOTION_WAKE_DEFAULT)
+    view = {
         ALLOW_CAMERA: {"value": CAMERA_BLOCKED if camera_denied(kiosk_env, overrides) else CAMERA_ALLOWED,
                        "locked": denies(kiosk_env.get(ALLOW_CAMERA))},
+        ALLOW_MIC: {"locked": mic_denied(kiosk_env)},
         MOTION_WAKE: {"value": motion if motion in SETTING_VALUES[MOTION_WAKE] else MOTION_WAKE_DEFAULT},
+        # ha-kiosk-display.sh shows photos only for exactly 1 (unset is 1).
+        SCREENSAVER: {"value": ON if (effective.get(SCREENSAVER) or ON).strip() == ON else OFF},
+        SCREENSAVER_WEATHER: {"value": OFF if denies(effective.get(SCREENSAVER_WEATHER)) else ON},
     }
+    for key, (_, _, default) in SETTING_RANGES.items():
+        view[key] = {"value": _number(effective.get(key, ""), key) or str(default)}
+    return view
 
 
 def change_setting(key, value, path=OVERRIDES_ENV, kiosk_env_path=KIOSK_ENV):
     """Validate and save one Settings-tab change. Does not restart anything itself.
 
     Returns ``{"ok": True, "changed", "restart": <service or None>, "settings"}`` or
-    ``{"ok": False, "error"}``. Only SETTING_VALUES can be changed, only to their listed values,
-    and the camera cannot be allowed while kiosk.env blocks it.
+    ``{"ok": False, "error"}``. Only SETTING_VALUES (to their listed values) and SETTING_RANGES
+    (to whole numbers in range) can be changed, and the camera cannot be allowed while kiosk.env
+    blocks it.
     """
-    if key not in SETTING_VALUES:
+    if key in SETTING_RANGES:
+        value = _number(value, key)
+        if value is None:
+            return {"ok": False, "error": ERR_INVALID}
+    elif key not in SETTING_VALUES:
         return {"ok": False, "error": ERR_UNKNOWN}
-    if value not in SETTING_VALUES[key]:
+    elif value not in SETTING_VALUES[key]:
         return {"ok": False, "error": ERR_INVALID}
     kiosk_env = read_env(kiosk_env_path)
     if key == ALLOW_CAMERA and value == CAMERA_ALLOWED and denies(kiosk_env.get(ALLOW_CAMERA)):

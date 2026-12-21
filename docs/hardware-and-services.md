@@ -6,8 +6,8 @@
 
 Hardware devices, kernel interfaces, daemon architecture and sensors on the Brilliant Control (NXP i.MX6 DualLite), as found on two panels running Brilliant OS v26.10.21.1. Items marked *unverified* were read from code or configs but not exercised.
 
-The original survey is in [device-survey.md](device-survey.md); measurements are in
-[resource-utilization-and-optimizations.md](resource-utilization-and-optimizations.md).
+The original project's survey and memory and CPU measurements are in its repository
+([brilliant-ha-kiosk](https://github.com/MikeI-Code/brilliant-ha-kiosk/tree/main/docs)).
 
 ---
 

@@ -74,6 +74,7 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    GITHUB_REPO,
     KIOSK_STATE_ACTIVE,
     PANEL_MQTT_FULL,
     PROVIDER_BRILLIANT_MQTT,
@@ -623,7 +624,7 @@ class BrilliantKioskConfigFlow(ConfigFlow, domain=DOMAIN):
 
         Only a release pinned in this integration is installed (see ``pinned.py``).
         """
-        releases = Releases(async_get_clientsession(self.hass))
+        releases = Releases(async_get_clientsession(self.hass), GITHUB_REPO)
         stable = await releases.latest_stable()
         if stable is None:
             raise SetupError("no stable release is published")

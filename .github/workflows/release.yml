@@ -1,39 +1,67 @@
-# Attach the installable bundle to every GitHub release.
-# Publishing a release (tag vX.Y.Z) builds dist/brilliant-ha-kiosk-vX.Y.Z.tar.gz, its .sha256 and .release.json
-# and uploads all three as release assets, so other tools can download a pinned, checksummed version.
-name: Release bundle
+# Release: one tag for the Home Assistant integration (HACS installs the tagged code) and the
+# kiosk bundle (the integration installs it on panels, verified against a pin in that same code).
+#
+# Run it from GitHub: Actions → Release → Run workflow, on main, with the version (2026.12.1), or
+#   gh workflow run release.yml -f version=2026.12.1
+# It runs every check of integration.yml, builds the bundle, pins it in pinned.py, sets the
+# manifest version, commits "Release vX.Y.Z" to main, tags it and publishes the release with the
+# bundle that was pinned. Nothing is uploaded twice: a released bundle never changes.
+# See docs/RELEASING.md.
+name: Release
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
-      tag:
-        description: Existing release tag to (re)build the bundle for
+      version:
+        description: "Version, X.Y.Z without the v (e.g. 2026.12.1). CHANGELOG.md needs a '## vX.Y.Z' section."
         required: true
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
-  bundle:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/integration.yml
+
+  release:
+    needs: checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      VERSION: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
           fetch-depth: 0
-      - name: Build bundle
+      - name: Check the version
+        run: python3 scripts/release.py check "$VERSION"
+      - name: Build the bundle
         run: bash scripts/build-bundle.sh "$TAG"
-      - name: Check bundle
+      - name: Check the bundle
         run: |
           tar -xzf "dist/brilliant-ha-kiosk-$TAG.tar.gz" -C "$RUNNER_TEMP"
           cd "$RUNNER_TEMP/brilliant-ha-kiosk-$TAG"
           sha256sum -c MANIFEST.sha256 > /dev/null
           sh -n install-local.sh
           test "$(cat VERSION)" = "$TAG"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["version"]==sys.argv[2] and d["sha256"]==open(sys.argv[3]).read().split()[0], d' "$GITHUB_WORKSPACE/dist/brilliant-ha-kiosk-$TAG.release.json" "$TAG" "$GITHUB_WORKSPACE/dist/brilliant-ha-kiosk-$TAG.tar.gz.sha256"
-      - name: Upload to the release
+      - name: Pin the bundle and commit the release
+        run: |
+          python3 scripts/release.py pin "$VERSION" "dist/brilliant-ha-kiosk-$TAG.tar.gz"
+          python3 scripts/release.py notes "$VERSION" > "$RUNNER_TEMP/notes.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release $TAG"
+          git tag "$TAG"
+          # Both or neither: a tag without the pin commit on main (or the reverse) is no release.
+          git push --atomic origin "HEAD:main" "$TAG"
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        # No --clobber: a published bundle must never change (integrators pin its sha256).
-        run: gh release upload "$TAG" dist/brilliant-ha-kiosk-$TAG.tar.gz dist/brilliant-ha-kiosk-$TAG.tar.gz.sha256 dist/brilliant-ha-kiosk-$TAG.release.json --repo "$GITHUB_REPOSITORY"
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --latest \
+            --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" \
+            "dist/brilliant-ha-kiosk-$TAG.tar.gz" "dist/brilliant-ha-kiosk-$TAG.tar.gz.sha256" \
+            "dist/brilliant-ha-kiosk-$TAG.release.json"

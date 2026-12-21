@@ -83,3 +83,12 @@ test("a view whose path is screensaver is no tab, and its weather card picks the
   assert.equal(layout.screensaverWeather, "weather.cabin");
   assert.equal(convert({ views: [{ title: "Home", cards: [] }] }, NAME).screensaverWeather, "");
 });
+
+test("a view whose path is settings is no tab (the dashboard's Settings view, web only)", () => {
+  const layout = convert({ views: [
+    { title: "Home", path: "home", cards: [{ type: "tile", entity: "light.a" }] },
+    { title: "Settings", path: "settings", type: "custom:brilliant-panel-view", cards: [] },
+  ] }, NAME);
+  assert.deepEqual(layout.pages.map((p) => p.title), ["Home"]);
+  assert.deepEqual(layout.skipped, []);
+});
