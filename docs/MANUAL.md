@@ -224,7 +224,7 @@ example to start from your existing layout.
 
 Each panel can appear in Home Assistant as a **device** through MQTT discovery. No HA add-on or
 custom integration from this project is needed; HA's built-in MQTT integration does the work.
-(The optional `brilliant_kiosk` integration, section 2.14, adds installation and maintenance
+(The optional `brilliant_panel_ha` integration, section 2.14, adds installation and maintenance
 on top.) MQTT is also how panels find each other for the intercom, how capture clips are
 announced, and how the Home Assistant integration discovers panels.
 
@@ -675,7 +675,7 @@ actions:
 Home Assistant's Ring integration shows a frame of the camera's last recorded event, which can be
 hours old. The panel marks such a picture with its age (for example **From yesterday 4:31 PM**).
 
-For fresh pictures and live video, the **Brilliant Kiosk** integration offers to set up the
+For fresh pictures and live video, the **Brilliant Panel HA** integration offers to set up the
 community **ring-mqtt** add-on (Settings → Repairs → *Set up Ring live video for your panels*,
 Home Assistant OS or Supervised only). It asks first, installs and starts the add-on, signs it in
 to Ring (with your 2-step code) and has each camera take a fresh still every 5 minutes and on
@@ -749,7 +749,7 @@ Residents never get the panel's root password; settings are changed by whoever r
 
 ### 2.14 Manage panels from Home Assistant (integration)
 
-The `brilliant_kiosk` integration is the admin layer: it connects to each panel over SSH and
+The `brilliant_panel_ha` integration is the admin layer: it connects to each panel over SSH and
 lets Home Assistant install, update and roll back the kiosk, show its health and install state,
 change settings, read redacted logs and Brilliant message-bus variables, and raise repair issues
 when the panel's settings drift. It does not replace the MQTT device above; it links to it.
@@ -759,7 +759,7 @@ when the panel's settings drift. It does not replace the MQTT device above; it l
 * Older Home Assistant (2026.10.4 to 2026.10): add `https://github.com/MikeI-Code/ha-brilliant-kiosk`
   as a HACS custom repository of type *Integration*.
 
-Then **Settings, Devices & services, Add integration, Brilliant Kiosk**. A panel running a
+Then **Settings, Devices & services, Add integration, Brilliant Panel HA**. A panel running a
 current kiosk nightly is offered with its address filled in; you enter the root password and
 confirm the SSH host key. The integration can also do a first install on a panel that has SSH
 but no kiosk, so with it you do not need this repository on a computer at all.
@@ -888,7 +888,7 @@ background, dark rounded cards, warm amber for "on", and the same blue, green an
 4. Either pick **Brilliant kiosk** in your HA profile (all dashboards, on that device), or add
    `theme: Brilliant kiosk` to the views of the panel dashboard (that dashboard only, everywhere).
 
-**Light tiles like the panel's.** With the Brilliant Kiosk integration installed, every dashboard
+**Light tiles like the panel's.** With the Brilliant Panel HA integration installed, every dashboard
 can use `custom:brilliant-light-card`: the whole card is the brightness slider, as on the panel. A
 tap switches the light, a sideways drag sets the level (far left is off), and the card fills amber up
 to the level. The integration loads the card itself; there is no resource to add.
@@ -1025,7 +1025,7 @@ The **`ha-kiosk-display`** service owns the screen:
    Panel*, for `LAYOUT_DASHBOARD=hallway-panel`) holds that panel's own photos, its subfolders
    included; a panel without one, or whose subfolder is empty, shows the photos directly in the
    folder, never another panel's. To show new photos right away, tap **Sync photos now** on the
-   panel's Settings tab, or press the panel's **Sync photos** button in the Brilliant Kiosk
+   panel's Settings tab, or press the panel's **Sync photos** button in the Brilliant Panel HA
    integration (a dashboard button can press it on every panel at once).
 
 With no photos of your own, the panels show the photos added through the Brilliant app (which also

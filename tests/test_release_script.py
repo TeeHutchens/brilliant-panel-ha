@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-INTEGRATION = ROOT / "custom_components" / "brilliant_kiosk"
+INTEGRATION = ROOT / "custom_components" / "brilliant_panel_ha"
 
 CHANGELOG = """# Changelog
 

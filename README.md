@@ -148,17 +148,17 @@ The same steps with screenshots of each: [Install and update, in pictures](docs/
    root password.
 2. **Add the integration:** press the *Open in the Marketplace* button above, or go to
    *Settings → Marketplace → Add from link* and enter
-   `https://github.com/TeeHutchens/brilliant-panel-ha`, install **Brilliant Kiosk**, and restart
-   Home Assistant. If the original *Brilliant Kiosk* is installed, remove it there first.
-   *Check:* *Settings → Marketplace → Installed* lists Brilliant Kiosk.
-3. **Add the panel:** *Settings → Devices & services → Add integration → Brilliant Kiosk*, with the
+   `https://github.com/TeeHutchens/brilliant-panel-ha`, install **Brilliant Panel HA**, and restart
+   Home Assistant. If the original *Brilliant Kiosk* manages your panel, remove the panel from it first.
+   *Check:* *Settings → Marketplace → Installed* lists Brilliant Panel HA.
+3. **Add the panel:** *Settings → Devices & services → Add integration → Brilliant Panel HA*, with the
    panel's IP address, `root` and its root password. Confirm the panel's key when asked. The panel
    has no kiosk yet, so you're offered to install it: give it your Home Assistant's LAN address and
    a long-lived access token (your profile → *Security*). It installs the newest release.
    *Check:* the panel restarts into the new screen within a minute.
 4. **Name it and give it a dashboard:** steps 7 to 9 of [From a computer](#from-a-computer)
    (they all happen in Home Assistant), then point the panel at its dashboard: *Developer tools →
-   Actions → Brilliant Kiosk: Set settings*, choose the panel, and under *values* enter
+   Actions → Brilliant Panel HA: Set settings*, choose the panel, and under *values* enter
    `LAYOUT_DASHBOARD: hallway-panel`.
    *Check:* the panel redraws with your tabs.
 
@@ -203,11 +203,11 @@ For trying unreleased changes, or settings Home Assistant can't set. You need a 
    previous version on its own. Until its dashboard exists it shows the example screens.
    *Check:* the script ends with `UI up, Home Assistant connected`, and the panel's last tab is
    **Settings**.
-6. **Install the integration:** copy `custom_components/brilliant_kiosk` into Home Assistant's
+6. **Install the integration:** copy `custom_components/brilliant_panel_ha` into Home Assistant's
    `/config/custom_components/`, restart Home Assistant, then *Settings → Devices & services → Add
-   integration → **Brilliant Kiosk***, with the panel's IP address, `root` and its root password.
+   integration → **Brilliant Panel HA***, with the panel's IP address, `root` and its root password.
    The kiosk is already installed, so it just connects. Don't add it from the Home Assistant
-   Marketplace: that installs the original project.
+   Marketplace too: one copy is enough.
    *Check:* *Settings → Devices* lists the panel's device (e.g. *Living Room Brilliant kiosk*).
 7. **Name the device:** open it, tap the pencil, and give it the panel's name: **Hallway Panel**.
    *Check:* the device page's title reads *Hallway Panel*.
@@ -410,10 +410,10 @@ theme.
 
 <p align="center"><img src="docs/images/ha-cards.jpg" width="60%" alt="An ordinary Home Assistant dashboard with the panel-style header card and five light cards on the Brilliant kiosk theme"></p>
 
-**Getting the files into Home Assistant.** This repo's integration (`custom_components/brilliant_kiosk`,
+**Getting the files into Home Assistant.** This repo's integration (`custom_components/brilliant_panel_ha`,
 2026.12.0b1) loads them on every dashboard. Without it:
 
-1. Copy the files in `custom_components/brilliant_kiosk/frontend/` (with its `fonts/` folder) to
+1. Copy the files in `custom_components/brilliant_panel_ha/frontend/` (with its `fonts/` folder) to
    `/config/www/brilliant/` in Home Assistant.
 2. *Settings → Dashboards → ⋮ → Resources → Add resource*: URL `/local/brilliant/brilliant-cards.js`,
    type **JavaScript module**.
@@ -441,7 +441,7 @@ fork doesn't test or support them:
 | [**Changelog**](CHANGELOG.md) | This fork's releases, then the original project's |
 | [Manual](docs/MANUAL.md) | The original project's full manual: settings, layouts, gestures, troubleshooting. Its sections on voice, intercom, cameras and the HA installer don't apply here |
 | [Install and update, in pictures](docs/install-guide.md) | Every Home Assistant screen of installing and updating, step by step |
-| [Home Assistant integration](docs/home-assistant-integration.md) | The `brilliant_kiosk` integration: installing the kiosk from Home Assistant, its updates, settings, Sync photos |
+| [Home Assistant integration](docs/home-assistant-integration.md) | The `brilliant_panel_ha` integration: installing the kiosk from Home Assistant, its updates, settings, Sync photos |
 | [Releasing](docs/RELEASING.md) | Cutting a release: one tag for the integration and the kiosk it installs |
 | [Hardware & services](docs/hardware-and-services.md) | The panel's hardware, Brilliant's services (and which ones the panel needs), the message-bus API |
 | [Root access over UART](docs/uart-root-access.md) | For a panel where Root SSH Login isn't available |

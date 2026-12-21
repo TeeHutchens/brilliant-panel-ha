@@ -43,7 +43,7 @@ Item {
 
     function get(entityId) { return states[entityId] || null; }
 
-    // ---- Ring cameras through the ring-mqtt add-on (set up by the Brilliant Kiosk integration) ----
+    // ---- Ring cameras through the ring-mqtt add-on (set up by the Brilliant Panel HA integration) ----
     // HA's own Ring camera only serves a frame of the last recorded event. ring-mqtt adds, per camera,
     // "<Name> Snapshot" (a camera taking fresh stills) and "<Name> Info" (whose stream_Source is an
     // RTSP live stream). Matched by name; the stream host is rewritten to HA's host, since ring-mqtt

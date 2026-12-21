@@ -16,7 +16,7 @@ Third-party components included in this repository keep their own licenses:
 * native/fonts/materialdesignicons-webfont.ttf and native/icons.json are derived from
   Material Design Icons by Pictogrammers (https://pictogrammers.com), under the Apache
   License 2.0 (native/fonts/LICENSE-MaterialDesignIcons.txt).
-* custom_components/brilliant_kiosk/frontend/fonts/OpenSans.ttf is Open Sans, under the SIL
+* custom_components/brilliant_panel_ha/frontend/fonts/OpenSans.ttf is Open Sans, under the SIL
   Open Font License 1.1 (OFL.txt beside it).
 
 Trademarks: Brilliant, Ring, Schlage, Home Assistant and other names are trademarks of their

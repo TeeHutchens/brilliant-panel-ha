@@ -16,7 +16,7 @@
 //                              (default: found automatically from the entity names)
 //   CAMERA_LIVE=               camera.x=rtsp://host:port/path,... H.264 RTSP streams for live video
 //   CAMERA_LIVE_ON=1           0 = stills only
-// Ring cameras: with the ring-mqtt add-on (the Brilliant Kiosk integration offers to set it up), stills
+// Ring cameras: with the ring-mqtt add-on (the Brilliant Panel HA integration offers to set it up), stills
 // come from its fresh "<Name> Snapshot" camera and live video from its RTSP stream. Without it, HA's
 // Ring still is a frame of the last event, so its age is shown ("From yesterday 4:31 PM").
 import QtQuick 2.15

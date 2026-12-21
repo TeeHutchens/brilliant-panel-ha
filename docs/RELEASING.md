@@ -4,11 +4,11 @@ One tag releases both halves of the project:
 
 | Half | Who installs it | From |
 |---|---|---|
-| The Home Assistant integration (`custom_components/brilliant_kiosk`) | Home Assistant's Marketplace (HACS), *Add from link* | The tagged code of this repository |
+| The Home Assistant integration (`custom_components/brilliant_panel_ha`) | Home Assistant's Marketplace (HACS), *Add from link* | The tagged code of this repository |
 | The kiosk on the panel (the bundle) | The integration: its first install and the panel's **Update** entity | The release's `brilliant-ha-kiosk-vX.Y.Z.tar.gz` asset |
 
 The integration only installs a bundle whose SHA-256 and size are pinned in its own code
-(`custom_components/brilliant_kiosk/pinned.py`). So each release pins its own bundle, and the
+(`custom_components/brilliant_panel_ha/pinned.py`). So each release pins its own bundle, and the
 integration a user gets from the Marketplace can install exactly the kiosk released with it.
 
 ## Versions
@@ -63,17 +63,17 @@ would no longer match, and those panels could not install it. Release a new vers
 
 ```bash
 gh release view vX.Y.Z --json assets -q '.assets[] | .name + " " + .digest'
-git show vX.Y.Z:custom_components/brilliant_kiosk/pinned.py | grep -A2 '"vX.Y.Z"'
+git show vX.Y.Z:custom_components/brilliant_panel_ha/pinned.py | grep -A2 '"vX.Y.Z"'
 ```
 
 The asset digest and the pin agree. Then, in a Home Assistant with the integration: the
-Marketplace offers **Brilliant Kiosk X.Y.Z**, and after it is installed, the panel's *Kiosk*
+Marketplace offers **Brilliant Panel HA X.Y.Z**, and after it is installed, the panel's *Kiosk*
 update entity offers `vX.Y.Z`.
 
 ## In a fork
 
 Releasing from another repository takes one change: `GITHUB_REPO` in
-`custom_components/brilliant_kiosk/const.py` (and the links in `manifest.json`), so that panels
+`custom_components/brilliant_panel_ha/const.py` (and the links in `manifest.json`), so that panels
 download *your* releases. The release workflow refuses to run until it matches. Your first release
 pins no earlier version: the integration installs only what your repository released.
 

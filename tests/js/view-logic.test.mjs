@@ -1,10 +1,10 @@
-// custom_components/brilliant_kiosk/frontend/view-logic.js: what the HA panel view draws per card.
+// custom_components/brilliant_panel_ha/frontend/view-logic.js: what the HA panel view draws per card.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { planCard, viewIndex } from "../../custom_components/brilliant_kiosk/frontend/view-logic.js";
-import { itemsOf } from "../../custom_components/brilliant_kiosk/frontend/lovelace-layout.js";
+import { planCard, viewIndex } from "../../custom_components/brilliant_panel_ha/frontend/view-logic.js";
+import { itemsOf } from "../../custom_components/brilliant_panel_ha/frontend/lovelace-layout.js";
 
 const CTX = { insideTemp: "sensor.inside_temperature", viewTitle: "Living Room" };
 const plan = (card) => planCard(card, itemsOf, CTX);

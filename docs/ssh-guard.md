@@ -71,7 +71,7 @@ files over its existing SSH connection — no new transport needed:
   `lib/pybrilliantkiosk/src/pybrilliantkiosk/panel.py` that uses the existing private
   `_write(...)` (file push) and `_run(...)` (command) helpers to perform the steps in
   `scripts/install-ssh-guard.sh`.
-- Expose it as an **admin service** `brilliant_kiosk.install_ssh_guard` (see `services.py` /
+- Expose it as an **admin service** `brilliant_panel_ha.install_ssh_guard` (see `services.py` /
   `services.yaml`), or an options-flow boolean, so it is explicitly user-triggered and never part
   of the kiosk UI.
 

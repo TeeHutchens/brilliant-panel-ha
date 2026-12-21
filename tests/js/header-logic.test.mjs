@@ -1,11 +1,11 @@
-// Tests for the Brilliant header card's decisions (custom_components/brilliant_kiosk/frontend/header-logic.js).
+// Tests for the Brilliant header card's decisions (custom_components/brilliant_panel_ha/frontend/header-logic.js).
 // Run: node --test tests/js/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
   clockText, dateText, condText, condIcon, skyPhase, skyColors, todayHigh,
-} from "../../custom_components/brilliant_kiosk/frontend/header-logic.js";
+} from "../../custom_components/brilliant_panel_ha/frontend/header-logic.js";
 
 test("clockText is the 12-hour time without AM/PM, like the panel", () => {
   assert.equal(clockText(new Date(2026, 11, 10, 1, 49)), "1:49");

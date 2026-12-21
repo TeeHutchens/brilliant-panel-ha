@@ -8,7 +8,7 @@
 | `kiosk/` | The panel's services (bridge, display, photos, sliders…) and `ha-kiosk-setup` | On the panel (bundle) |
 | `systemd/`, `ssh-guard/` | The panel's service units, and the guard that keeps SSH reachable | On the panel |
 | `tools/` | Small panel tools (message bus, touch injection) and `gen_icons.py` | Partly on the panel |
-| `custom_components/brilliant_kiosk/` | The Home Assistant integration and its dashboard cards (`frontend/`) | In Home Assistant (Marketplace) |
+| `custom_components/brilliant_panel_ha/` | The Home Assistant integration and its dashboard cards (`frontend/`) | In Home Assistant (Marketplace) |
 | `lib/pybrilliantkiosk/` | The integration's library, as the tests run it (HA installs it from PyPI) | Tests only |
 | `ha/themes/` | The Brilliant kiosk theme for Home Assistant | In Home Assistant, by hand |
 | `config/` | `kiosk.env.example` and the per-panel examples for `.private/` | Copied into `.private/` |
@@ -25,12 +25,12 @@
 | Integration and panel scripts (Python, 100 % coverage gate) | `python -m pytest tests -q` | `pip install -r requirements_test.txt` (Python 3.14) |
 | Card and layout logic | `node --test "tests/js/*.test.mjs"` | Node 22+ |
 | Panel view in a real browser | `node --test "tests/browser/*.test.mjs"` | Node 22+ and Google Chrome (`CHROME_PATH` if it isn't in the usual place); skipped without Chrome |
-| Lint and types | `ruff check custom_components tests lib/pybrilliantkiosk`, `ruff format --check …`, `mypy --strict custom_components/brilliant_kiosk` | as for pytest |
+| Lint and types | `ruff check custom_components tests lib/pybrilliantkiosk`, `ruff format --check …`, `mypy --strict custom_components/brilliant_panel_ha` | as for pytest |
 
 CI (`.github/workflows/integration.yml`) runs all of them. No npm: the JS tests use Node's own
 runner, and the browser tests drive Chrome over its DevTools protocol (`tests/browser/chrome.mjs`).
 
-`custom_components/brilliant_kiosk/frontend/lovelace-layout.js` is a generated copy of
+`custom_components/brilliant_panel_ha/frontend/lovelace-layout.js` is a generated copy of
 `native/LovelaceLayout.js`. Edit the native file and copy it over (the header of the copy says
 how); `tests/js/lovelace-layout.test.mjs` fails if they differ.
 
@@ -69,7 +69,7 @@ git merge upstream/main
 
 Then run every test row above and test on a panel. Two files usually conflict:
 
-- `custom_components/brilliant_kiosk/manifest.json`: keep this fork's `version`.
+- `custom_components/brilliant_panel_ha/manifest.json`: keep this fork's `version`.
 - `CHANGELOG.md`: keep both; the original's entries go under its releases.
 
 Keep the fork's changes in the original's files and folders rather than moving things, so merges

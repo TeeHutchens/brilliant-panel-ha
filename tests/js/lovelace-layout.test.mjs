@@ -59,7 +59,7 @@ test("cards the panel can't draw are listed, not silently lost", () => {
 
 test("the browser copy for the HA panel view matches the panel's file", () => {
   const native = readFileSync(new URL("../../native/LovelaceLayout.js", import.meta.url), "utf8");
-  const web = readFileSync(new URL("../../custom_components/brilliant_kiosk/frontend/lovelace-layout.js", import.meta.url), "utf8");
+  const web = readFileSync(new URL("../../custom_components/brilliant_panel_ha/frontend/lovelace-layout.js", import.meta.url), "utf8");
   const body = web.split("\n").slice(2, -2).join("\n");   // drop the 2 header lines and the export line
   assert.equal(body.trimEnd(), native.replace(/^\.pragma library$/m, "").trimEnd());
 });

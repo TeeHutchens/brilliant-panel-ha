@@ -5,6 +5,28 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## v2026.12.6 — unreleased
+
+### Changed
+- **The integration is now *Brilliant Panel HA* (`brilliant_panel_ha`), no longer *Brilliant
+  Kiosk* (`brilliant_kiosk`).** The original project uses that name and domain, and two
+  integrations with one domain can't both be installed. Actions are now
+  `brilliant_panel_ha.<action>` (for example `brilliant_panel_ha.set_env`). The panels don't
+  change: they keep their software, settings and `brilliant_kiosk/…` MQTT topics.
+
+### Upgrading from v2026.12.5 or earlier
+Home Assistant keeps each integration's panels under its domain, so the panels move by being
+added again. Nothing on the panels is touched.
+1. Update in *Settings → Updates* and restart Home Assistant.
+2. *Settings → Devices & services → Brilliant Kiosk*: delete each panel's entry.
+3. Delete the old folder `/config/custom_components/brilliant_kiosk` (File editor, Studio Code
+   Server or SSH; the Marketplace doesn't remove it) and restart Home Assistant again.
+4. Add each panel back: it's discovered under *Brilliant Panel HA*, or use *Add integration →
+   Brilliant Panel HA* with its IP address, `root` and its root password.
+5. Give each panel's device its name again (for example *Hallway Panel*): with more than one
+   panel, the Settings tab matches a panel to its dashboard by that name. Automations or scripts calling `brilliant_kiosk.*` actions need the new
+   name.
+
 ## [v2026.12.5] — 2026-12-21
 
 ### Added

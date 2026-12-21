@@ -1,11 +1,11 @@
-// Tests for the Brilliant light card's decisions (custom_components/brilliant_kiosk/frontend/light-logic.js).
+// Tests for the Brilliant light card's decisions (custom_components/brilliant_panel_ha/frontend/light-logic.js).
 // Run: node --test tests/js/
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
   INTENT_MS, levelAt, dragLevel, isDrag, isTap, isDimmable, effective, tapAction, levelAction, edgeBehindText,
-} from "../../custom_components/brilliant_kiosk/frontend/light-logic.js";
+} from "../../custom_components/brilliant_panel_ha/frontend/light-logic.js";
 
 const NOW = 1_000_000;
 const light = (state, attributes = {}) => ({ state, attributes });

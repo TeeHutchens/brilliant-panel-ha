@@ -23,12 +23,12 @@ updating from v2026.12.1 to v2026.12.3.
 
 ![The Add from a GitHub link dialog with the repository address entered](images/guide/1-add-from-link.jpg)
 
-**2. Install Brilliant Kiosk.** Open it in the Marketplace list, press **Install** (this button
+**2. Install Brilliant Panel HA.** Open it in the Marketplace list, press **Install** (this button
 reads **Update** once it's installed, as here), then **Restart Home Assistant**.
 
-![The Brilliant Kiosk page in the Marketplace](images/guide/2-repository-page.jpg)
+![The Brilliant Panel HA page in the Marketplace](images/guide/2-repository-page.jpg)
 
-**3. Add the panel.** *Settings → Devices & services → Add integration → Brilliant Kiosk*. Enter
+**3. Add the panel.** *Settings → Devices & services → Add integration → Brilliant Panel HA*. Enter
 the panel's IP address, `root` and its root password, then confirm the panel's key when asked.
 Leave **Install the kiosk now** ticked and give it your Home Assistant's address and a long-lived
 access token (your profile → *Security*).
@@ -49,8 +49,8 @@ release of the integration knows the checksum of its own kiosk, so it can only i
 it has checked.
 
 **1. The integration.** When a new version is out, the Marketplace offers it (*Settings →
-Updates*, or the Brilliant Kiosk page in the Marketplace as in step 2 above). If it isn't listed
-yet, open the Brilliant Kiosk page and choose **⋮ → Refresh information**. Press **Update**, read
+Updates*, or the Brilliant Panel HA page in the Marketplace as in step 2 above). If it isn't listed
+yet, open the Brilliant Panel HA page and choose **⋮ → Refresh information**. Press **Update**, read
 the notes, then **Restart Home Assistant**.
 
 **2. The kiosk on each panel.** After the restart, *Settings → Updates* lists each panel's

@@ -128,7 +128,7 @@ Builds are reproducible: `tar --sort=name --mtime=@<commit time> --owner=0 --gro
 without `--clobber`, so a published bundle is never replaced. There is **no signature**. Since v1.6.0 a
 `<name>.release.json` asset (`{name, version, sha256, size}`) is uploaded beside the bundle and
 its `.sha256`; it is informational, not an authentication boundary: the root of trust is a SHA-256 and size the installer pins itself
-(`custom_components/brilliant_kiosk/pinned.py` for stable releases; a nightly is checked against
+(`custom_components/brilliant_panel_ha/pinned.py` for stable releases; a nightly is checked against
 its `.sha256` asset only).
 
 ### 0.2 Running the tool
@@ -440,8 +440,8 @@ message bus at start); `base = <MQTT_BASE, default brilliant_kiosk>/<node>`;
 * with `MQTT_DEVICE_ID`: `{"identifiers": ["<MQTT_DEVICE_ID>"]}` only, so the entities join
   another integration's device without renaming it.
 
-The `brilliant_kiosk` integration never claims these identifiers; its own device is
-`(brilliant_kiosk, <node>)` and points at the MQTT device with `via_device`.
+The `brilliant_panel_ha` integration never claims these identifiers; its own device is
+`(brilliant_panel_ha, <node>)` and points at the MQTT device with `via_device`.
 
 **Entities and topics** (`<key>` under `<base>/`; states are retained and published on change):
 
@@ -531,7 +531,7 @@ command; `pybrilliantkiosk.Panel.set_env` purges an override when the same key i
 `setup.log`, cut to the last 250 lines. Before output, every occurrence of `MQTT_PASSWORD` and the
 token is replaced by `**redacted**`, and `Bearer <token>` / `access_token=<token>` patterns are
 masked. Nothing else is scrubbed: hostnames, `HA_URL` and IP literals may appear. The integration
-applies its own redaction on top (`custom_components/brilliant_kiosk/redact.py`).
+applies its own redaction on top (`custom_components/brilliant_panel_ha/redact.py`).
 
 ### 0.14 How the Home Assistant integration uses this
 
@@ -1048,7 +1048,7 @@ In `kiosk` mode the bridge subscribes an explicit list of command topics (no wil
 
 * **Current state (0.11):** the three modes exist, spelled `0`/`1`/`kiosk` (`full` and `off` are
   not accepted by the validator). The subscription is `<base>/+/set` in every mode. The
-  `brilliant_kiosk` integration works with either provider (its `mqtt_provider` option).
+  `brilliant_panel_ha` integration works with either provider (its `mqtt_provider` option).
   MQTT runs inside `ha-kiosk-bridge.py` (it loads `ha-kiosk-mqtt.py`). Voice publishes its own
   discovery and availability.
 * **Planned:** the `full`/`off` spellings (`kiosk` mode exists, see above).
@@ -1100,7 +1100,7 @@ after every command result and on changes of `<base>/kiosk_state` or `<base>/ava
 * **Current state:** step 2 exists. Step 3 exists in another form: `ha-kiosk-setup` withdraws every
   recorded discovery config, including voice, intercom and capture, on `disable`, `uninstall` and
   `purge` (0.11); there is no `ha-kiosk-mqtt.py --withdraw` and no `discovery_cleanup_pending`. The
-  `brilliant_kiosk` integration publishes no MQTT entities of its own.
+  `brilliant_panel_ha` integration publishes no MQTT entities of its own.
 
 ### 9.5 Network listeners and broker ACL
 

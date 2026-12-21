@@ -1,9 +1,9 @@
-// custom_components/brilliant_kiosk/frontend/tile-logic.js: what the panel-style tiles say and do,
+// custom_components/brilliant_panel_ha/frontend/tile-logic.js: what the panel-style tiles say and do,
 // checked against the panel's own tiles (native/*Tile.qml).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import * as L from "../../custom_components/brilliant_kiosk/frontend/tile-logic.js";
+import * as L from "../../custom_components/brilliant_panel_ha/frontend/tile-logic.js";
 
 const st = (state, attributes = {}) => ({ state, attributes });
 

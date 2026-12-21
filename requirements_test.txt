@@ -1,4 +1,4 @@
-# Test and lint tooling for custom_components/brilliant_kiosk, pinned exactly.
+# Test and lint tooling for custom_components/brilliant_panel_ha, pinned exactly.
 #
 # pytest-homeassistant-custom-component 0.13.375 pins homeassistant==2026.10.4. That is the Home
 # Assistant version the tests run against, and it is "homeassistant" in hacs.json: the minimum the

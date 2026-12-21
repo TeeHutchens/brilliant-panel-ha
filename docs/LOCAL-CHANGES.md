@@ -66,7 +66,7 @@ the page.
 can't do "tap anywhere to switch": a tap there sets the brightness instead.
 
 **How to use it.** Add the cards to Home Assistant as in the README's "The panel look in Home
-Assistant" (the Brilliant Kiosk integration also loads them, if you run it). Then add
+Assistant" (the Brilliant Panel HA integration also loads them, if you run it). Then add
 a card in the dashboard editor, choose *Manual*, and paste:
 
 ```yaml
@@ -75,7 +75,7 @@ entity: light.lamp
 # power: switch.living_room_light   # only for smart bulbs behind a wall switch
 ```
 
-**Files:** `custom_components/brilliant_kiosk/frontend/` (the card), `tests/js/` (its tests).
+**Files:** `custom_components/brilliant_panel_ha/frontend/` (the card), `tests/js/` (its tests).
 
 ## Panel-style header card for the Home Assistant app
 

@@ -1,8 +1,8 @@
-# Test and lint tooling for custom_components/brilliant_kiosk (the library has its own pyproject).
+# Test and lint tooling for custom_components/brilliant_panel_ha (the library has its own pyproject).
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-addopts = "--cov=custom_components.brilliant_kiosk --cov-report=term-missing"
+addopts = "--cov=custom_components.brilliant_panel_ha --cov-report=term-missing"
 
 [tool.coverage.report]
 fail_under = 100
@@ -10,7 +10,7 @@ fail_under = 100
 [tool.mypy]
 strict = true
 python_version = "3.13"
-files = ["custom_components/brilliant_kiosk"]
+files = ["custom_components/brilliant_panel_ha"]
 plugins = []
 
 [[tool.mypy.overrides]]

@@ -67,7 +67,7 @@ project's icon is its own.
 | File | Source | License |
 |---|---|---|
 | `native/fonts/materialdesignicons-webfont.ttf`, `native/icons.json` | [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers | Apache License 2.0 ([`LICENSE-MaterialDesignIcons.txt`](../native/fonts/LICENSE-MaterialDesignIcons.txt)) |
-| `custom_components/brilliant_kiosk/frontend/fonts/OpenSans.ttf` | [Open Sans](https://github.com/googlefonts/opensans) | SIL Open Font License 1.1 ([`OFL.txt`](../custom_components/brilliant_kiosk/frontend/fonts/OFL.txt)) |
+| `custom_components/brilliant_panel_ha/frontend/fonts/OpenSans.ttf` | [Open Sans](https://github.com/googlefonts/opensans) | SIL Open Font License 1.1 ([`OFL.txt`](../custom_components/brilliant_panel_ha/frontend/fonts/OFL.txt)) |
 
 ## No warranty
 

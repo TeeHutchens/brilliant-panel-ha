@@ -1,12 +1,12 @@
-// custom_components/brilliant_kiosk/frontend/settings-logic.js: which panel a dashboard belongs to,
+// custom_components/brilliant_panel_ha/frontend/settings-logic.js: which panel a dashboard belongs to,
 // and what its Settings view and Brilliant switches list show. Two fake panels, as a two-panel home.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
   brilliantLights, findPanel, kioskEntity, mediaFolderUrl, panelDevices, slug, tabsOf, voiceSwitch,
-} from "../../custom_components/brilliant_kiosk/frontend/settings-logic.js";
-import { itemsOf } from "../../custom_components/brilliant_kiosk/frontend/lovelace-layout.js";
+} from "../../custom_components/brilliant_panel_ha/frontend/settings-logic.js";
+import { itemsOf } from "../../custom_components/brilliant_panel_ha/frontend/lovelace-layout.js";
 
 const dev = (id, name, identifiers, extra = {}) => ({ id, name, name_by_user: null, identifiers, via_device_id: null, ...extra });
 const ent = (entity_id, device_id, platform, translation_key = null) => ({ entity_id, device_id, platform, translation_key });
@@ -14,8 +14,8 @@ const ent = (entity_id, device_id, platform, translation_key = null) => ({ entit
 /** Two panels (hallway, kitchen), each with its kiosk device and brilliant-mqtt devices, plus two mesh switches. */
 const HASS = {
   devices: {
-    k1: dev("k1", "Living Room Con Brilliant kiosk", [["brilliant_kiosk", "brilliant_1"]], { name_by_user: "Hallway Panel", via_device_id: "m1" }),
-    k2: dev("k2", "Kitchen Panel", [["brilliant_kiosk", "brilliant_2"]], { via_device_id: "m2" }),
+    k1: dev("k1", "Living Room Con Brilliant kiosk", [["brilliant_panel_ha", "brilliant_1"]], { name_by_user: "Hallway Panel", via_device_id: "m1" }),
+    k2: dev("k2", "Kitchen Panel", [["brilliant_panel_ha", "brilliant_2"]], { via_device_id: "m2" }),
     m1: dev("m1", "Brilliant Hallway", [["mqtt", "brilliant_panel_hall"]]),
     b1: dev("b1", "Brilliant Hallway", [["mqtt", "brilliant_panel_hall"]]),
     m2: dev("m2", "Brilliant Kitchen", [["mqtt", "brilliant_panel_kitchen"]]),
@@ -25,9 +25,9 @@ const HASS = {
     x: dev("x", "Some bulb", [["hue", "1"]]),
   },
   entities: {
-    "switch.hall_screensaver": ent("switch.hall_screensaver", "k1", "brilliant_kiosk", "screensaver"),
-    "switch.kitchen_screensaver": ent("switch.kitchen_screensaver", "k2", "brilliant_kiosk", "screensaver"),
-    "sensor.hall_privacy": ent("sensor.hall_privacy", "k1", "brilliant_kiosk", "privacy"),
+    "switch.hall_screensaver": ent("switch.hall_screensaver", "k1", "brilliant_panel_ha", "screensaver"),
+    "switch.kitchen_screensaver": ent("switch.kitchen_screensaver", "k2", "brilliant_panel_ha", "screensaver"),
+    "sensor.hall_privacy": ent("sensor.hall_privacy", "k1", "brilliant_panel_ha", "privacy"),
     "light.hallway_overhead": ent("light.hallway_overhead", "m1", "mqtt"),
     "sensor.hallway_power": ent("sensor.hallway_power", "m1", "mqtt"),
     "light.kitchen_overhead": ent("light.kitchen_overhead", "m2", "mqtt"),

@@ -1,6 +1,6 @@
-# Brilliant Kiosk: Home Assistant integration
+# Brilliant Panel HA: Home Assistant integration
 
-The **Brilliant Kiosk** integration (`brilliant_kiosk`) manages Brilliant panels that run this
+The **Brilliant Panel HA** integration (`brilliant_panel_ha`) manages Brilliant panels that run this
 project's kiosk from Home Assistant: it shows their health, edits their settings, restarts their
 services, reads their logs and installs kiosk updates. It is a custom integration (installed from the Marketplace or HACS, see
 [Installation](#installation)), one
@@ -57,18 +57,18 @@ state topic). Set MQTT up first and make sure your panels publish to the same br
 
 1. **Settings → Marketplace → Add from link**, and enter
    `https://github.com/TeeHutchens/brilliant-panel-ha`.
-2. Install **Brilliant Kiosk** and restart Home Assistant when asked.
-3. **Settings, Devices & services, Add integration, Brilliant Kiosk**.
+2. Install **Brilliant Panel HA** and restart Home Assistant when asked.
+3. **Settings, Devices & services, Add integration, Brilliant Panel HA**.
 
 The integration is developed, tested and released from this repository: each release has the
 integration and the kiosk bundle it installs, under one tag ([RELEASING.md](RELEASING.md)). The
 Marketplace shows new releases under *Settings → Updates*. HACS does not run on Home Assistant
 2026.11 and newer.
 
-**Not the original project.** This fork uses the same integration (`brilliant_kiosk`) as the
-original [brilliant-ha-kiosk](https://github.com/MikeI-Code/brilliant-ha-kiosk), which is also
-added from a link. Install one or the other: if the original is installed, remove it in the
-Marketplace first (your panels and their settings stay).
+**Not the original project.** This fork's integration is `brilliant_panel_ha` (Brilliant Panel HA);
+the original [brilliant-ha-kiosk](https://github.com/MikeI-Code/brilliant-ha-kiosk) is
+`brilliant_kiosk` (Brilliant Kiosk). They can both be installed, but a panel belongs to one of
+them: remove it from the other first (the panel and its settings stay).
 
 ### HACS
 
@@ -76,14 +76,14 @@ For Home Assistant 2026.10.4 to 2026.10.
 
 1. In HACS, open the three-dot menu, **Custom repositories**, add
    `https://github.com/TeeHutchens/brilliant-panel-ha` with category **Integration**.
-2. Search for **Brilliant Kiosk**, download it, and restart Home Assistant.
-3. Go to **Settings, Devices & services, Add integration**, choose **Brilliant Kiosk**.
+2. Search for **Brilliant Panel HA**, download it, and restart Home Assistant.
+3. Go to **Settings, Devices & services, Add integration**, choose **Brilliant Panel HA**.
    A panel that is already publishing over MQTT is also offered as a discovered device.
 
 ### Manual
 
-1. Copy `custom_components/brilliant_kiosk/` from this repository into your Home Assistant
-   configuration directory (`<config>/custom_components/brilliant_kiosk/`).
+1. Copy `custom_components/brilliant_panel_ha/` from this repository into your Home Assistant
+   configuration directory (`<config>/custom_components/brilliant_panel_ha/`).
 2. Restart Home Assistant. The library `pybrilliantkiosk` is installed automatically from the
    requirement in `manifest.json`.
 3. Add the integration as in step 3 above.
@@ -112,13 +112,13 @@ Brilliant kiosk*), or *Brilliant kiosk \<host\>* when Brilliant has no room name
 
 ## Removal
 
-1. **Settings, Devices & services, Brilliant Kiosk**, three-dot menu of the panel,
+1. **Settings, Devices & services, Brilliant Panel HA**, three-dot menu of the panel,
    **Delete**. This removes the panel's device and entities and any repair issues of that panel.
 2. The kiosk on the panel is **not** removed: deleting the entry only stops Home Assistant managing
    it. To remove the kiosk too, run the **Uninstall** (`ha-kiosk-setup uninstall` or
    `scripts/uninstall.sh`, see the [manual, section 8](MANUAL.md#8-maintenance)) before or after.
 3. Marketplace or HACS installs: remove the integration there and restart Home Assistant. Manual
-   installs: delete `custom_components/brilliant_kiosk/`.
+   installs: delete `custom_components/brilliant_panel_ha/`.
 
 ## Configuration parameters
 
@@ -194,7 +194,7 @@ used; change it on the broker) and to every value you write with `set_env`. The 
 values before anything is downloaded. Spaces and `; | & > ( ) #` are fine.
 
 **What gets installed.** Only the latest *stable* release, and only if its SHA-256 and size are in
-the table pinned inside the integration (`custom_components/brilliant_kiosk/pinned.py`). Each
+the table pinned inside the integration (`custom_components/brilliant_panel_ha/pinned.py`). Each
 release pins its own bundle in the same tagged code ([RELEASING.md](RELEASING.md)), so the
 integration you install can install the kiosk released with it. That is trust on first use: it
 does not protect a release that was tampered with while it was made, but afterwards someone who
@@ -216,7 +216,7 @@ by a user who is not an administrator is refused (automations and scripts are no
 actions need the **panel** (`config_entry_id`, picked from a list in the UI). They return
 translated errors; a value the panel would refuse raises a validation error and changes nothing.
 
-### `brilliant_kiosk.set_env`: set settings
+### `brilliant_panel_ha.set_env`: set settings
 
 Merges settings into the panel's `kiosk.env`, atomically, and keeps comments and order.
 
@@ -240,7 +240,7 @@ rewritten and never replaced by the saved value. Fix it on the panel, or set tha
 the same call.
 
 ```yaml
-action: brilliant_kiosk.set_env
+action: brilliant_panel_ha.set_env
 data:
   config_entry_id: 01J0EXAMPLE
   values:
@@ -252,19 +252,19 @@ data:
   restart: true
 ```
 
-### `brilliant_kiosk.get_env`: read settings (response)
+### `brilliant_panel_ha.get_env`: read settings (response)
 
 Returns `{"env": {...}}`: the effective settings (`kiosk.env` with runtime overrides applied,
 secrets masked).
 
 ```yaml
-action: brilliant_kiosk.get_env
+action: brilliant_panel_ha.get_env
 data:
   config_entry_id: 01J0EXAMPLE
 response_variable: panel_settings
 ```
 
-### `brilliant_kiosk.bus_get` and `brilliant_kiosk.bus_set`: message-bus variables
+### `brilliant_panel_ha.bus_get` and `brilliant_panel_ha.bus_set`: message-bus variables
 
 `bus_get` returns the variables of a Brilliant peripheral (`{"variables": [{"name", "value",
 "read_only"}]}`); `bus_set` writes externally settable ones.
@@ -275,14 +275,14 @@ response_variable: panel_settings
 | `values` | (`bus_set` only) Mapping `variable: value`. |
 
 ```yaml
-action: brilliant_kiosk.bus_get
+action: brilliant_panel_ha.bus_get
 data:
   config_entry_id: 01J0EXAMPLE
   peripheral: hardware_peripheral
 response_variable: bus
 ```
 
-### `brilliant_kiosk.logs`: service logs (response)
+### `brilliant_panel_ha.logs`: service logs (response)
 
 Returns `{"logs": "<text>"}`, the last journal lines of one kiosk service, **redacted** before they
 leave Home Assistant: the panel's address, node and device ids and logins (and the values of
@@ -298,7 +298,7 @@ not a guarantee: read a log before you share it.
 | `lines` | 1 to 5000, default 100. |
 
 ```yaml
-action: brilliant_kiosk.logs
+action: brilliant_panel_ha.logs
 data:
   config_entry_id: 01J0EXAMPLE
   unit: ha-kiosk-bridge.service
@@ -306,7 +306,7 @@ data:
 response_variable: bridge_log
 ```
 
-### `brilliant_kiosk.install_version`: install a release
+### `brilliant_panel_ha.install_version`: install a release
 
 Installs a kiosk release with `ha-kiosk-setup`; needs **Manage installs** on and a panel that
 already has the kiosk. On a panel without it (the install state sensor says *Not installed*) the
@@ -323,13 +323,13 @@ A stable release must be in the pinned table. A nightly is installed only if the
 which is weaker (see [Data update](#data-update)).
 
 ```yaml
-action: brilliant_kiosk.install_version
+action: brilliant_panel_ha.install_version
 data:
   config_entry_id: 01J0EXAMPLE
   tag: v1.4.0
 ```
 
-### `brilliant_kiosk.install_ssh_guard`: keep SSH reachable across updates
+### `brilliant_panel_ha.install_ssh_guard`: keep SSH reachable across updates
 
 Installs the optional **SSH guard**, which keeps a panel reachable over SSH across Brilliant
 firmware updates (an update can otherwise reset the panel's *Root SSH Login* state and lock you
@@ -341,18 +341,18 @@ panel, and re-asserts the SSH enable state on every boot. See [SSH guard](ssh-gu
 | `authorized_keys` | Public key(s) to install for key-based root login, so access no longer depends on the per-device password. Leave empty to keep existing access and only maintain the enable state. |
 
 ```yaml
-action: brilliant_kiosk.install_ssh_guard
+action: brilliant_panel_ha.install_ssh_guard
 data:
   config_entry_id: 01J0EXAMPLE
   authorized_keys: ssh-ed25519 AAAA... you@host
 ```
 
-### `brilliant_kiosk.remove_ssh_guard`: remove the SSH guard
+### `brilliant_panel_ha.remove_ssh_guard`: remove the SSH guard
 
 Removes the SSH guard. SSH itself is left as-is (your current keys and settings are kept).
 
 ```yaml
-action: brilliant_kiosk.remove_ssh_guard
+action: brilliant_panel_ha.remove_ssh_guard
 data:
   config_entry_id: 01J0EXAMPLE
 ```
@@ -391,7 +391,7 @@ The full list, on the device **"\<Room\> Brilliant kiosk"**:
 | Reapply kiosk | button (config) | disabled | `ha-kiosk-setup reapply`: re-activates the current release, for example after a firmware update. Needs **Manage installs**. |
 | Roll back kiosk | button (config) | disabled | `ha-kiosk-setup rollback`: activates the previous release. Needs **Manage installs**. |
 
-Entity ids are `<platform>.<device name>_<entity>`, for example `update.kitchen_brilliant_kiosk_kiosk`.
+Entity ids are `<platform>.<device name>_<entity>`, for example `update.kitchen_brilliant_panel_ha_kiosk`.
 Entries created by earlier versions as *Brilliant panel \<host\>* are renamed to the room form at
 their next setup unless you named the entry or device yourself; entity ids do not change.
 
@@ -407,12 +407,12 @@ and every IP address removed.
 | **Panel settings differ and some cannot be fixed from Home Assistant** | As above, but a running value contains a character that is not allowed. Root shell scripts read that file, so the integration never rewrites such a line. | No fix button. On the panel over SSH: edit the named keys in `/etc/ha-kiosk/kiosk.env` to remove the character (the issue then becomes the fixable one above), or run `ha-kiosk-setup reapply` to rebuild the running copy from the saved one. |
 | **The MQTT provider could not be applied** | Changing the MQTT provider option needed a settings change on the panel, which failed, or a poll found the panel running a different provider than the option says. | Submit applies the chosen provider again and shows the panel's reason if it still refuses. |
 
-| **Brilliant Kiosk {release} needs a newer version of this integration** | A newer stable kiosk release exists whose checksum the installed version of the integration does not contain, so it cannot be installed (the update entity does not offer it). One issue for the whole integration, not per panel; it goes away once an integration version that includes the release is installed. | Submit installs the integration update through its Marketplace update entity (shown with the installed and the available version) and asks you to restart Home Assistant. If the Marketplace has no update yet, the fix says so; check Settings → Updates later or see the [integration releases](https://github.com/TeeHutchens/brilliant-panel-ha/releases). |
+| **Brilliant Panel HA {release} needs a newer version of this integration** | A newer stable kiosk release exists whose checksum the installed version of the integration does not contain, so it cannot be installed (the update entity does not offer it). One issue for the whole integration, not per panel; it goes away once an integration version that includes the release is installed. | Submit installs the integration update through its Marketplace update entity (shown with the installed and the available version) and asks you to restart Home Assistant. If the Marketplace has no update yet, the fix says so; check Settings → Updates later or see the [integration releases](https://github.com/TeeHutchens/brilliant-panel-ha/releases). |
 | **Ring cameras can show live video and fresh pictures on the panels** | Home Assistant's Ring integration is loaded and has at least one camera, and the [ring-mqtt](https://github.com/tsightler/ring-mqtt-ha-addon) add-on is not installed. One issue for the whole integration; severity warning. Checked at start-up and then once an hour. | With a Supervisor: Submit starts the guided setup in [Ring cameras](#ring-cameras-live-video-and-fresh-stills). Without one the issue has no fix button and links to the manual instructions there. Use **Ignore** on the issue to dismiss it for good. |
 
 The fix finds the integration's own update entity in the entity registry: an `update` entity of
 another platform (never one of the panels' own update entities) that is called
-`update.brilliant_kiosk`, or is named "Brilliant Kiosk" (itself or its device).
+`update.brilliant_panel_ha`, or is named "Brilliant Panel HA" (itself or its device).
 
 A changed SSH host key is not a repair issue but a re-authentication (Devices & services). The
 issues of a panel are removed with its entry.
@@ -424,7 +424,7 @@ which is often hours old, and gives no live video that a panel could play. The c
 **Ring-MQTT with Video Streaming** ([ring-mqtt](https://github.com/tsightler/ring-mqtt-ha-addon),
 MIT licence, written by Tom Sightler, not by Brilliant or Home Assistant) fixes both: it keeps a fresh
 still for each camera (every few minutes and on motion or a ring) and offers a live RTSP stream.
-Brilliant Kiosk panels can show both once it runs.
+Brilliant Panel HA panels can show both once it runs.
 
 ### The repair
 
@@ -521,7 +521,7 @@ automation:
       - trigger: time
         at: "22:00:00"
     actions:
-      - action: brilliant_kiosk.set_env
+      - action: brilliant_panel_ha.set_env
         data:
           config_entry_id: 01J0EXAMPLE
           values: {DAY_LEVEL: 3, SCREENSAVER: false}
@@ -530,7 +530,7 @@ automation:
       - trigger: time
         at: "06:30:00"
     actions:
-      - action: brilliant_kiosk.set_env
+      - action: brilliant_panel_ha.set_env
         data:
           config_entry_id: 01J0EXAMPLE
           values: {DAY_LEVEL: 15, SCREENSAVER: true}
@@ -548,7 +548,7 @@ automation:
         to: "off"
         for: "00:02:00"
     actions:
-      - action: brilliant_kiosk.logs
+      - action: brilliant_panel_ha.logs
         data:
           config_entry_id: 01J0EXAMPLE
           unit: ha-kiosk.service
@@ -578,7 +578,7 @@ automation:
 Set a panel's sky to the cheaper `sky` mode (the default of current kiosks):
 
 ```yaml
-action: brilliant_kiosk.set_env
+action: brilliant_panel_ha.set_env
 data:
   config_entry_id: 01J0EXAMPLE
   values: {WEATHER_FX: sky}
@@ -686,7 +686,7 @@ hardware or adapter is needed.
   options instead.
 * **Logs and diagnostics.** Use the `logs` action, or **Download diagnostics** on the device
   (addresses, ids, logins and secrets are removed). Enable debug logging for
-  `custom_components.brilliant_kiosk`, `pybrilliantkiosk` and `asyncssh` for more.
+  `custom_components.brilliant_panel_ha`, `pybrilliantkiosk` and `asyncssh` for more.
 
 ## Use cases
 
