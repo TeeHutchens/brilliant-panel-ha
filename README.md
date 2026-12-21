@@ -127,7 +127,17 @@ work; tiles for other lights wait for Home Assistant to come back.
 network with [brilliant-mqtt](https://github.com/joyfulhouse/brilliant-mqtt) set up for your
 switches.
 
+> [!IMPORTANT]
+> **Give the panel and Home Assistant fixed IP addresses** (a DHCP reservation in your router).
+> Home Assistant reaches the panel only at the address you enter when adding it, and the panel
+> reaches Home Assistant only at the address you give it. If your router hands either one a new
+> address, they lose each other: the panel's entities go unavailable and its screen can't reach
+> Home Assistant. Then fix the panel's address with *Settings → Devices & services → Brilliant
+> Kiosk → ⋮ → Reconfigure*.
+
 ### From Home Assistant (no computer)
+
+The same steps with screenshots of each: [Install and update, in pictures](docs/install-guide.md).
 
 1. **Turn on SSH on the panel:** in its *Advanced Settings*, enable **Root SSH Login** (a Brilliant
    setting, see the [manual](docs/MANUAL.md#21-turn-on-ssh-on-the-panel)). Note its IP address and
@@ -425,6 +435,7 @@ fork doesn't test or support them:
 | [**Why it's built this way**](docs/DESIGN.md) | The design decisions: a native screen instead of the panel's Chromium 87 browser, the layout in HA, no cloud, brilliant-mqtt, staying mergeable with the original |
 | [**Changelog**](CHANGELOG.md) | This fork's releases, then the original project's |
 | [Manual](docs/MANUAL.md) | The original project's full manual: settings, layouts, gestures, troubleshooting. Its sections on voice, intercom, cameras and the HA installer don't apply here |
+| [Install and update, in pictures](docs/install-guide.md) | Every Home Assistant screen of installing and updating, step by step |
 | [Home Assistant integration](docs/home-assistant-integration.md) | The `brilliant_kiosk` integration: installing the kiosk from Home Assistant, its updates, settings, Sync photos |
 | [Releasing](docs/RELEASING.md) | Cutting a release: one tag for the integration and the kiosk it installs |
 | [Hardware & services](docs/hardware-and-services.md) | The panel's hardware, Brilliant's services (and which ones the panel needs), the message-bus API |
