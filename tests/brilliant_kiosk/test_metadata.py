@@ -9,6 +9,7 @@ from importlib import metadata
 from pathlib import Path
 
 import custom_components.brilliant_kiosk as package
+import homeassistant
 import pytest
 import yaml
 from custom_components.brilliant_kiosk.const import GITHUB_REPO, GITHUB_URL
@@ -41,7 +42,10 @@ def test_ci_installs_the_exact_test_package_matching_the_installed_home_assistan
     assert f"homeassistant=={HA_VERSION}" in (
         metadata.requires("pytest-homeassistant-custom-component") or []
     )
-    assert set(pins) == {"pytest-homeassistant-custom-component", "ruff", "mypy"}  # all exact
+    assert set(pins) == {"pytest-homeassistant-custom-component", "ruff", "mypy", "habluetooth"}
+    # habluetooth is pinned to Home Assistant's own constraint (its test fixture needs that API).
+    constraints = Path(homeassistant.__file__).parent / "package_constraints.txt"
+    assert f"habluetooth=={pins['habluetooth']}" in constraints.read_text(encoding="utf-8")
 
 
 def test_the_workflow_uses_the_requirements_file_and_checks_formatting() -> None:
