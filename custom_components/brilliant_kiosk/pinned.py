@@ -40,4 +40,9 @@ class PinnedRelease:
 
 #: Stable releases by tag, oldest first. Appended by ``scripts/release.py pin``; never edited by
 #: hand, and never changed once released (a released bundle is never rebuilt).
-PINNED_RELEASES: Mapping[str, PinnedRelease] = {}
+PINNED_RELEASES: Mapping[str, PinnedRelease] = {
+    "v2026.12.1": PinnedRelease(
+        sha256="61e15a65fa3e1919d14df4d731770b7456331fe06942d36a53d6092880030b9a",
+        size=862045,
+    ),
+}
