@@ -347,9 +347,10 @@ class BrilliantKioskCoordinator(DataUpdateCoordinator[KioskData]):
         panels = [
             d
             for d in registry.devices
+            # Index, not unpack: HomeKit bridge devices have three-part identifiers.
             if any(
-                dom == MQTT_DOMAIN and ident.startswith(BRILLIANT_MQTT_PANEL_PREFIX)
-                for dom, ident in d.identifiers
+                i[0] == MQTT_DOMAIN and str(i[1]).startswith(BRILLIANT_MQTT_PANEL_PREFIX)
+                for i in d.identifiers
             )
         ]
         # ponytail: one-panel homes only; several panels need MQTT_DEVICE_ID to pick one.

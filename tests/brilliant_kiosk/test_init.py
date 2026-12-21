@@ -418,6 +418,13 @@ async def test_only_brilliant_mqtt_panel_device_is_linked_when_ids_do_not_match(
     # Built-in mode with no broker: no device has our node id, but brilliant-mqtt runs anyway.
     mqtt_device = _add_mqtt_device(hass, "brilliant_panel_b2qt-brilliant-imx6")
     _add_mqtt_device(hass, "brilliant_mesh_abc")  # a mesh switch is never the panel
+    # HomeKit bridge devices have three-part identifiers; they must not break the scan.
+    homekit_entry = MockConfigEntry(domain="homekit")
+    homekit_entry.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=homekit_entry.entry_id,
+        identifiers={("homekit", "bridge", "accessory")},  # type: ignore[arg-type]
+    )
     await setup_entry(hass, make_entry())
     assert _our_device(hass).via_device_id == mqtt_device.id
 

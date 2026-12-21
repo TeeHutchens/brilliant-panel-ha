@@ -5,6 +5,12 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## v2026.12.3 — unreleased
+
+### Fixed
+- **v2026.12.2 failed to start in homes with HomeKit bridge devices** ("too many values to
+  unpack"): their device identifiers have three parts, and the new brilliant-mqtt link assumed two.
+
 ## [v2026.12.2] — 2026-12-21
 
 ### Fixed
