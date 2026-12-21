@@ -1,7 +1,7 @@
 # Get root / SSH on a Brilliant panel via UART
 
-A practical guide for owners of Brilliant panels after the company shut down, when
-the app's **"Root SSH Login"** toggle is greyed out. Enabling SSH is a local change
+A practical guide for owners of Brilliant panels whose app's **"Root SSH Login"**
+toggle is greyed out. Enabling SSH is a local change
 on the panel — you just need a way in. A serial (UART) cable gives you one.
 
 > **Only do this on a panel you own, or with the owner's permission.**
@@ -153,23 +153,3 @@ Steps:
 5. Unmount, boot normally, SSH in, and do Step 6.
 
 No password needed, and it doesn't rely on U-Boot cooperating.
-
----
-
-## FAQ: why not just spoof the dead cloud instead?
-
-Common question: the company's servers are gone, so why not point the panel at a
-fake `api.brilliant.tech` and have it enable SSH over the network — no cable, no
-opening the case?
-
-**It doesn't work for a single panel.** Redirecting DNS is easy, but the panel only
-trusts Brilliant's **own private certificate** for its servers — not the normal
-public ones. So a fake server can't prove it's Brilliant without Brilliant's secret
-key, which nobody outside the company has. (Buying the old domain and getting a
-normal SSL cert doesn't help.) The enable-SSH step was also email-verified and the
-panel has no local network port to talk to directly.
-
-**When it could work:** only at *fleet* scale, and only if Brilliant's certificate
-key ever leaks (old code, an ex-employee, the bankruptcy sale). Then someone could
-run a replacement cloud and re-home many panels at once with no cable. Short of
-that, the UART method above is the way in.

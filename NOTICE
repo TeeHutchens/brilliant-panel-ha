@@ -22,3 +22,5 @@ Third-party components included in this repository keep their own licenses:
 Trademarks: Brilliant, Ring, Schlage, Home Assistant and other names are trademarks of their
 respective owners. This is an independent community project, not affiliated with or endorsed by
 any of them. The Apache License does not grant permission to use these names (section 6).
+
+See docs/LEGAL.md for what this project distributes and why.

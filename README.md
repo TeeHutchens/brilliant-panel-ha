@@ -440,6 +440,7 @@ fork doesn't test or support them:
 | [Releasing](docs/RELEASING.md) | Cutting a release: one tag for the integration and the kiosk it installs |
 | [Hardware & services](docs/hardware-and-services.md) | The panel's hardware, Brilliant's services (and which ones the panel needs), the message-bus API |
 | [Root access over UART](docs/uart-root-access.md) | For a panel where Root SSH Login isn't available |
+| [Legal notes](docs/LEGAL.md) | What this project distributes and what it doesn't, interoperability, trademarks, third-party licenses |
 | [Contributing](CONTRIBUTING.md) | Testing on a real panel, running the tests, pulling in the original project, the checklist before a pull request |
 
 ## Compatibility
@@ -459,7 +460,8 @@ Ippolito** ([@MikeI-Code](https://github.com/MikeI-Code)). This fork is maintain
 ## License
 
 [Apache License 2.0](LICENSE) © 2026 Mike Ippolito; this fork's changes are under the same
-license (see [`NOTICE`](NOTICE)). Third-party components keep their own licenses.
+license (see [`NOTICE`](NOTICE)). Third-party components keep their own licenses; see
+[Legal notes](docs/LEGAL.md).
 
 *Brilliant is a trademark of its respective owner. This is an independent community project, not
 affiliated with or endorsed by Brilliant or the Home Assistant project. Use at your own risk: it
