@@ -114,11 +114,11 @@ jobs:
         run: python -m pytest tests -q
       # The dashboard cards' logic (frontend/*.js), with Node's built-in runner: no npm.
       - name: Card tests
-        run: node --test tests/js/
+        run: node --test "tests/js/*.test.mjs"
       # The panel view in headless Chrome (preinstalled on GitHub's Ubuntu runners): what HA shows
       # for the layout dashboard and what tapping it does. Still no npm: tests/browser/chrome.mjs.
       - name: Panel view browser tests
-        run: node --test tests/browser/
+        run: node --test "tests/browser/*.test.mjs"
 
   hassfest:
     needs: present

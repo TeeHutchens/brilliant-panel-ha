@@ -23,8 +23,8 @@
 | What | Command | Needs |
 |---|---|---|
 | Integration and panel scripts (Python, 100 % coverage gate) | `python -m pytest tests -q` | `pip install -r requirements_test.txt` (Python 3.14) |
-| Card and layout logic | `node --test tests/js/` | Node 22+ |
-| Panel view in a real browser | `node --test tests/browser/` | Node 22+ and Google Chrome (`CHROME_PATH` if it isn't in the usual place); skipped without Chrome |
+| Card and layout logic | `node --test "tests/js/*.test.mjs"` | Node 22+ |
+| Panel view in a real browser | `node --test "tests/browser/*.test.mjs"` | Node 22+ and Google Chrome (`CHROME_PATH` if it isn't in the usual place); skipped without Chrome |
 | Lint and types | `ruff check custom_components tests lib/pybrilliantkiosk`, `ruff format --check …`, `mypy --strict custom_components/brilliant_kiosk` | as for pytest |
 
 CI (`.github/workflows/integration.yml`) runs all of them. No npm: the JS tests use Node's own
