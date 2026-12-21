@@ -33,6 +33,7 @@ from pybrilliantkiosk import (
 )
 
 from .const import (
+    BRILLIANT_MQTT_PANEL_PREFIX,
     CHANNEL_NIGHTLY,
     CHANNEL_STABLE,
     CONF_CHANNEL,
@@ -334,12 +335,25 @@ class BrilliantKioskCoordinator(DataUpdateCoordinator[KioskData]):
 
     @callback
     def find_mqtt_device(self, env: Mapping[str, str] | None = None) -> dr.DeviceEntry | None:
-        """The panel's device created by the MQTT integration, if it exists (yet)."""
+        """The panel's device created by the MQTT integration, if it exists (yet).
+
+        Falls back to brilliant-mqtt's only panel device when no identifier matches (e.g. built-in
+        mode with no broker while brilliant-mqtt runs), the same rule as the Settings view.
+        """
         registry = dr.async_get(self.hass)
         for ident in self.mqtt_device_ids(env):
             if devices := registry.async_get_devices(identifiers={(MQTT_DOMAIN, ident)}):
                 return devices[0]
-        return None
+        panels = [
+            d
+            for d in registry.devices
+            if any(
+                dom == MQTT_DOMAIN and ident.startswith(BRILLIANT_MQTT_PANEL_PREFIX)
+                for dom, ident in d.identifiers
+            )
+        ]
+        # ponytail: one-panel homes only; several panels need MQTT_DEVICE_ID to pick one.
+        return panels[0] if len({frozenset(d.identifiers) for d in panels}) == 1 else None
 
     @callback
     def _link_mqtt_device(self, env: Mapping[str, str]) -> None:

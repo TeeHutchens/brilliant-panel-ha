@@ -98,6 +98,8 @@ PANEL_MQTT_KIOSK: Final = "kiosk"
 PANEL_MQTT_FULL: Final = "1"
 #: kiosk.env keys that belong to the MQTT provider option: set in the options, never with set_env.
 MQTT_PROVIDER_KEYS: Final = ("KIOSK_MQTT", "MQTT_DEVICE_ID")
+#: Identifier prefix of brilliant-mqtt's device for one panel (``brilliant_panel_<hostname>``).
+BRILLIANT_MQTT_PANEL_PREFIX: Final = "brilliant_panel_"
 
 
 def provider_of(settings: Mapping[str, str]) -> str:

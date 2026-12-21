@@ -412,6 +412,25 @@ async def test_brilliant_mqtt_device_id_from_options_when_env_lacks_it(
     assert _our_device(hass).via_device_id == mqtt_device.id
 
 
+async def test_only_brilliant_mqtt_panel_device_is_linked_when_ids_do_not_match(
+    hass, panel: MagicMock, releases: MagicMock
+) -> None:
+    # Built-in mode with no broker: no device has our node id, but brilliant-mqtt runs anyway.
+    mqtt_device = _add_mqtt_device(hass, "brilliant_panel_b2qt-brilliant-imx6")
+    _add_mqtt_device(hass, "brilliant_mesh_abc")  # a mesh switch is never the panel
+    await setup_entry(hass, make_entry())
+    assert _our_device(hass).via_device_id == mqtt_device.id
+
+
+async def test_two_brilliant_mqtt_panel_devices_are_not_guessed_between(
+    hass, panel: MagicMock, releases: MagicMock
+) -> None:
+    _add_mqtt_device(hass, "brilliant_panel_hallway")
+    _add_mqtt_device(hass, "brilliant_panel_kitchen")
+    await setup_entry(hass, make_entry())
+    assert _our_device(hass).via_device_id is None
+
+
 async def test_mqtt_device_appearing_later_is_linked_without_a_reload(
     hass, panel: MagicMock, releases: MagicMock
 ) -> None:

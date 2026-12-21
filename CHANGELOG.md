@@ -5,6 +5,13 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## v2026.12.2 — unreleased
+
+### Fixed
+- **The panel's device now shows "Connected via" its brilliant-mqtt device** when the kiosk's own
+  MQTT is off. The integration used to look only for the kiosk's own MQTT device; it now falls
+  back to brilliant-mqtt's panel device in a one-panel home, the same rule the Settings view uses.
+
 ## [v2026.12.1] — 2026-12-21
 
 ### Added
