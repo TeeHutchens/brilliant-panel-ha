@@ -33,11 +33,14 @@ Tile {
     property var seen: null                            // { on, level } last confirmed by HA
     readonly property var assumed: intent !== null ? intent : seen
     readonly property bool trusting: assumed !== null && stateText === "unknown"
+    // Reads st itself: in this handler the stateText/attrs bindings can still hold the previous
+    // state (Qt 5.15 runs it first), which wiped every tap's intent the moment HA went unknown.
     onStChanged: {
-        if (stateText !== "on" && stateText !== "off") return;
+        var s = st ? st.state : "unavailable";
+        if (s !== "on" && s !== "off") return;
         intent = null;                                 // HA confirmed something
-        var b = attrs.brightness;
-        seen = { on: stateText === "on", level: stateText === "on" ? (b !== undefined && b !== null ? b / 255 : 1) : 0 };
+        var b = st.attributes.brightness;
+        seen = { on: s === "on", level: s === "on" ? (b !== undefined && b !== null ? b / 255 : 1) : 0 };
     }
     Timer { id: intentTimer; interval: t.intentMs; onTriggered: t.intent = null }
     function remember(isOn, lvl) { intent = { on: isOn, level: lvl }; intentTimer.restart(); }

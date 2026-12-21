@@ -5,6 +5,15 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
+## v2026.12.7 — unreleased
+
+### Fixed
+- **A light tile no longer forgets a tap while the light reads *unknown*.** After any command,
+  brilliant-mqtt holds a mesh light at *unknown* for up to 80 s. The tile was meant to show the
+  command meanwhile, but its state handler read the previous state (Qt 5.15 runs the handler before
+  the bindings it reads update), so it showed the light as it was before the tap, and a second tap
+  repeated the first command. `tests/qml/tst_light_fill_tile.qml` covers it.
+
 ## [v2026.12.6] — 2026-12-21
 
 ### Changed

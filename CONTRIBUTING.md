@@ -25,9 +25,10 @@
 | Integration and panel scripts (Python, 100 % coverage gate) | `python -m pytest tests -q` | `pip install -r requirements_test.txt` (Python 3.14) |
 | Card and layout logic | `node --test "tests/js/*.test.mjs"` | Node 22+ |
 | Panel view in a real browser | `node --test "tests/browser/*.test.mjs"` | Node 22+ and Google Chrome (`CHROME_PATH` if it isn't in the usual place); skipped without Chrome |
+| Native panel UI (QML) | `QT_QPA_PLATFORM=offscreen qmltestrunner -input tests/qml/tst_light_fill_tile.qml`, on a panel from a copy of `native/` and `tests/qml/` | the panel's Qt 5.15; not in CI (no Qt there) |
 | Lint and types | `ruff check custom_components tests lib/pybrilliantkiosk`, `ruff format --check …`, `mypy --strict custom_components/brilliant_panel_ha` | as for pytest |
 
-CI (`.github/workflows/integration.yml`) runs all of them. No npm: the JS tests use Node's own
+CI (`.github/workflows/integration.yml`) runs all of them except the QML test. No npm: the JS tests use Node's own
 runner, and the browser tests drive Chrome over its DevTools protocol (`tests/browser/chrome.mjs`).
 
 `custom_components/brilliant_panel_ha/frontend/lovelace-layout.js` is a generated copy of
