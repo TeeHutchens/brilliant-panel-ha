@@ -5,7 +5,7 @@ numbered by date, like Home Assistant: `v2026.12.0` for a release, `v2026.12.0b1
 [Releases](CONTRIBUTING.md#releases)). The `v1.x` releases below are the original project's,
 which this fork includes up to v1.7.3.
 
-## v2026.12.7 — unreleased
+## [v2026.12.7] — 2026-12-29
 
 ### Fixed
 - **The photo screensaver went black after about five days with `BRILLIANT_PRUNE=1`.** Pruning stops
