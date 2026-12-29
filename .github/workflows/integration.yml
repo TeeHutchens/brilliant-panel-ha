@@ -1,4 +1,4 @@
-# CI for the Home Assistant integration (custom_components/brilliant_kiosk) and its library
+# CI for the Home Assistant integration (custom_components/brilliant_panel_ha) and its library
 # (lib/pybrilliantkiosk): ruff (lint and format), mypy --strict, both pytest suites at 100 %
 # coverage, hassfest and HACS validation.
 #
@@ -39,10 +39,13 @@ on:
   schedule:
     - cron: "17 5 * * 1"        # weekly: new Home Assistant releases can break the integration
   workflow_dispatch:
+  workflow_call:                # release.yml runs every check here before it releases
 permissions:
   contents: read
 concurrency:
-  group: integration-${{ github.ref }}
+  # github.workflow is the caller's name when release.yml calls this, so a release's checks
+  # never cancel (or get cancelled by) a push's checks on the same branch.
+  group: integration-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   present:
@@ -55,7 +58,7 @@ jobs:
       # The workflow lives on main (repo rule), but the integration is developed on nightly;
       # skip every job on a branch that doesn't contain it yet instead of failing.
       - id: check
-        run: echo "found=$([ -f custom_components/brilliant_kiosk/manifest.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        run: echo "found=$([ -f custom_components/brilliant_panel_ha/manifest.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   library:
     needs: present
@@ -74,7 +77,7 @@ jobs:
           cache: pip
           cache-dependency-path: lib/pybrilliantkiosk/pyproject.toml
       # ruff and mypy: the same pins as requirements_test.txt, so both jobs format alike.
-      - run: pip install -e "lib/pybrilliantkiosk[dev]" ruff==0.17.5 mypy==2.4.1
+      - run: pip install -e "lib/pybrilliantkiosk[dev]" ruff==0.17.8 mypy==2.5.0
       - name: Ruff
         run: ruff check lib/pybrilliantkiosk
       - name: Ruff format
@@ -106,9 +109,16 @@ jobs:
       - name: Ruff format
         run: ruff format --check custom_components tests lib/pybrilliantkiosk
       - name: Mypy --strict
-        run: mypy --strict custom_components/brilliant_kiosk
+        run: mypy --strict custom_components/brilliant_panel_ha
       - name: Tests (coverage gate in pyproject.toml, 100 %)
         run: python -m pytest tests -q
+      # The dashboard cards' logic (frontend/*.js), with Node's built-in runner: no npm.
+      - name: Card tests
+        run: node --test "tests/js/*.test.mjs"
+      # The panel view in headless Chrome (preinstalled on GitHub's Ubuntu runners): what HA shows
+      # for the layout dashboard and what tapping it does. Still no npm: tests/browser/chrome.mjs.
+      - name: Panel view browser tests
+        run: node --test "tests/browser/*.test.mjs"
 
   hassfest:
     needs: present
@@ -117,7 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # master on 2026-11-09 (the repo has no release for it)
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master on 2026-11-23 (the repo has no release for it)
 
   hacs:
     needs: present
@@ -128,9 +138,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main on 2026-11-09 (newer than the 22.5.0 tag)
         with:
+          # No ignore: the Marketplace catalog only accepts a run with every check on. The brands
+          # check accepts the integration's own brand/icon.png since hacs/integration#5128.
           category: integration
-          # The brand images are the integration's own custom_components/brilliant_kiosk/brand/
-          # folder, which Home Assistant itself serves since 2026.3 (hacs.json). The action's
-          # brands check only looks in the home-assistant/brands repository (its docs do not
-          # mention a local folder), so it would fail a correct setup.
-          ignore: brands
