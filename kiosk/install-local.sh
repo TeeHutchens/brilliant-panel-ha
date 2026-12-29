@@ -20,7 +20,7 @@ set -eu
 BUNDLE="$(cd "$(dirname "$0")" && pwd)"
 DEST=/etc/ha-kiosk
 STATE=/var/lib/ha-kiosk
-UNITS="ha-kiosk.service ha-kiosk-display.service ha-kiosk-bridge.service ha-kiosk-swap.service ha-kiosk-voice.service ha-kiosk-intercom.service ha-kiosk-capture.service ha-kiosk-sliders.service ha-kiosk-prune.path ha-kiosk-prune.service"
+UNITS="ha-kiosk.service ha-kiosk-display.service ha-kiosk-bridge.service ha-kiosk-swap.service ha-kiosk-voice.service ha-kiosk-intercom.service ha-kiosk-capture.service ha-kiosk-sliders.service ha-kiosk-prune.path ha-kiosk-prune.timer ha-kiosk-prune.service"
 DROPIN=/etc/systemd/system/message_bus.service.d/ha-kiosk-display.conf
 # The nftables table the drop-in's cloud block creates (systemd/message_bus-ha-kiosk.conf).
 CLOUD_TABLE=ha_kiosk_cloud
@@ -49,7 +49,7 @@ done
 
 uninstall() {
     log "stopping the kiosk"
-    systemctl disable --now ha-kiosk.service ha-kiosk-sliders.service ha-kiosk-display.service ha-kiosk-bridge.service ha-kiosk-voice.service ha-kiosk-intercom.service ha-kiosk-capture.service ha-kiosk-prune.path 2>/dev/null || true
+    systemctl disable --now ha-kiosk.service ha-kiosk-sliders.service ha-kiosk-display.service ha-kiosk-bridge.service ha-kiosk-voice.service ha-kiosk-intercom.service ha-kiosk-capture.service ha-kiosk-prune.path ha-kiosk-prune.timer 2>/dev/null || true
     if [ -f "$DROPIN" ]; then
         rm -f "$DROPIN"; systemctl daemon-reload
         # The block lives in the kernel until reboot: drop it now so the cloud connection returns.
@@ -153,10 +153,10 @@ start() {
     # Brilliant regenerates them (see ha-kiosk-prune.sh); turning it off restarts message_bus, which
     # brings every service back.
     if envflag BRILLIANT_PRUNE; then
-        systemctl enable --now ha-kiosk-prune.path; systemctl start ha-kiosk-prune.service
+        systemctl enable --now ha-kiosk-prune.path ha-kiosk-prune.timer; systemctl start ha-kiosk-prune.service
         log "Brilliant's unused services kept off (BRILLIANT_PRUNE=1)"
     elif systemctl is-enabled ha-kiosk-prune.path >/dev/null 2>&1; then
-        systemctl disable --now ha-kiosk-prune.path
+        systemctl disable --now ha-kiosk-prune.path ha-kiosk-prune.timer
         systemctl restart message_bus || true
         log "Brilliant's services restored (BRILLIANT_PRUNE off)"
     fi

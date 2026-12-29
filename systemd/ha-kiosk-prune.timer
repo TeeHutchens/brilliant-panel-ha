@@ -1,0 +1,10 @@
+[Unit]
+Description=Clear Brilliant's uncollected error reports hourly (HA Kiosk, opt-in: BRILLIANT_PRUNE=1)
+
+[Timer]
+OnActiveSec=1h
+OnUnitActiveSec=1h
+Unit=ha-kiosk-prune.service
+
+[Install]
+WantedBy=timers.target

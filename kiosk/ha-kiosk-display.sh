@@ -76,7 +76,11 @@ build_photos() {
     # photo sync, which names files after their media path): keep one file per byte size.
     # ponytail: two different photos of exactly equal size lose one; hash the ties if that ever bites.
     while IFS= read -r f; do echo "$(wc -c < "$f") $f"; done < "$out.tmp" \
-        | awk '!seen[$1]++ { sub(/^ *[0-9]+ /, ""); print }' > "$out.new" && mv "$out.new" "$out" && rm -f "$out.tmp"
+        | awk '!seen[$1]++ { sub(/^ *[0-9]+ /, ""); print }' > "$out.new"
+    rm -f "$out.tmp"
+    # An empty list means a black screensaver. It is also what a full /run leaves behind: keep the last one.
+    if [ -s "$out.new" ] || [ ! -e "$out" ]; then mv "$out.new" "$out"
+    else rm -f "$out.new"; echo "display: no photos found or /run is full; keeping the last list"; fi
     echo "display: $(wc -l < "$out") screensaver photos ($src)"
 }
 
@@ -185,6 +189,6 @@ while true; do
         motion_at=$now_motion; was_on=$now_on
         n=$((n + 1)); [ $n -lt 15 ] && continue; n=0
         nxt=$(idle_state)
-        [ "$nxt" != "$cur" ] && { cur=$nxt; set_state "$cur"; }
+        [ "$nxt" != "$cur" ] && { cur=$nxt; [ "$cur" = photos ] && build_photos; set_state "$cur"; }
     done
 done

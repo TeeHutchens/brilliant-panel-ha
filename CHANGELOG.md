@@ -8,6 +8,11 @@ which this fork includes up to v1.7.3.
 ## v2026.12.7 — unreleased
 
 ### Fixed
+- **The photo screensaver went black after about five days with `BRILLIANT_PRUNE=1`.** Pruning stops
+  Brilliant's analytics service, which collects the error reports of all the others. They piled up in
+  `/run` (165 MB of memory) until it was full, and the photo list was then saved empty. An hourly
+  timer (`ha-kiosk-prune.timer`) now deletes reports older than an hour, an empty list never
+  replaces a good one, and the list is also rebuilt when the night ends.
 - **A light tile no longer forgets a tap while the light reads *unknown*.** After any command,
   brilliant-mqtt holds a mesh light at *unknown* for up to 80 s. The tile was meant to show the
   command meanwhile, but its state handler read the previous state (Qt 5.15 runs the handler before
